@@ -9,6 +9,7 @@ import { getLog } from "../model/get-log.model";
 import { getLogBlockPreviewUrl } from "../lib/get-log-block-preview-url";
 import { getLogMediaPreviewUrls } from "../lib/get-log-media-preview-urls";
 import { PrettyContent } from "@/app/notes/[id]/pretty-content.client";
+import { CollapsibleLogContent } from "../components/collapsible-log-content";
 import { CopyableTranscription } from "../components/copyable-transcription";
 
 type Params = Promise<{ id: string }>;
@@ -66,7 +67,12 @@ const LogPage: React.FC<{ params: Params }> = async ({ params }) => {
 
                 {block.variant === "longMarkdown" && (
                   block.value.trim() !== "" ? (
-                    <PrettyContent content={block.value} />
+                    <CollapsibleLogContent
+                      content={block.value}
+                      label="full text"
+                    >
+                      <PrettyContent content={block.value} />
+                    </CollapsibleLogContent>
                   ) : (
                     <p className="text-xs text-zinc-500 dark:text-zinc-400">Empty</p>
                   )
@@ -86,7 +92,12 @@ const LogPage: React.FC<{ params: Params }> = async ({ params }) => {
                     )}
 
                     {block.assetVariant !== "image" && block.transcription?.trim() && (
-                      <CopyableTranscription transcription={block.transcription} />
+                      <CollapsibleLogContent
+                        content={block.transcription}
+                        label="full transcription"
+                      >
+                        <CopyableTranscription transcription={block.transcription} />
+                      </CollapsibleLogContent>
                     )}
                   </div>
                 )}

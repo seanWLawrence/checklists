@@ -4,6 +4,8 @@ import { useState } from "react";
 
 import { Button } from "@/components/button";
 
+const COPY_SUCCESS_DURATION_MS = 2_000;
+
 export const CopyableTranscription: React.FC<{ transcription: string }> = ({
   transcription,
 }) => {
@@ -15,6 +17,7 @@ export const CopyableTranscription: React.FC<{ transcription: string }> = ({
     try {
       await navigator.clipboard.writeText(transcription);
       setCopyState("copied");
+      window.setTimeout(() => setCopyState("idle"), COPY_SUCCESS_DURATION_MS);
     } catch {
       setCopyState("error");
     }
@@ -25,7 +28,7 @@ export const CopyableTranscription: React.FC<{ transcription: string }> = ({
       <div className="flex justify-end">
         <Button
           type="button"
-          variant="ghost"
+          variant="outline"
           className="px-2 py-1 text-xs"
           onClick={() => void copyTranscription()}
         >
