@@ -13,6 +13,8 @@ import type * as sns from "aws-cdk-lib/aws-sns";
 import type * as dynamodb from "aws-cdk-lib/aws-dynamodb";
 import * as customResources from "aws-cdk-lib/custom-resources";
 import * as cdk from "aws-cdk-lib";
+import { chmodSync, readdirSync, unlinkSync } from "node:fs";
+import { spawnSync } from "node:child_process";
 import path from "node:path";
 import {
   OPENAI_TRANSCRIPTION_MODEL,
@@ -21,6 +23,52 @@ import {
 } from "./env";
 
 const TIMEOUT_IN_MIN = 10;
+const FFMPEG_PACKAGE = "@ffmpeg-installer/linux-arm64@4.1.4";
+
+const runCommand = ({
+  command,
+  args,
+}: {
+  command: string;
+  args: string[];
+}) => {
+  const result = spawnSync(command, args, { stdio: "inherit" });
+
+  if (result.error) {
+    throw result.error;
+  }
+
+  if (result.status !== 0) {
+    throw new Error(
+      `Failed to package the FFmpeg Lambda layer: ${command} ${args.join(" ")}`,
+    );
+  }
+};
+
+const bundleFfmpegLayer = ({ outputDir }: { outputDir: string }) => {
+  runCommand({
+    command: process.platform === "win32" ? "npm.cmd" : "npm",
+    args: ["pack", FFMPEG_PACKAGE, "--pack-destination", outputDir],
+  });
+
+  const tarballs = readdirSync(outputDir).filter((file) =>
+    file.endsWith(".tgz"),
+  );
+
+  if (tarballs.length !== 1) {
+    throw new Error(
+      `Expected one FFmpeg package tarball, received ${tarballs.length}.`,
+    );
+  }
+
+  const tarballPath = path.join(outputDir, tarballs[0]);
+  runCommand({
+    command: "tar",
+    args: ["-xzf", tarballPath, "-C", outputDir, "--strip-components=1"],
+  });
+  unlinkSync(tarballPath);
+  chmodSync(path.join(outputDir, "ffmpeg"), 0o755);
+};
 
 interface WorkerConstructProps {
   readonly role: iam.Role;
@@ -124,10 +172,19 @@ export class WorkerConstruct extends Construct {
 
     const ffmpegLayer = new lambda.LayerVersion(this, "ffmpeg-layer", {
       code: lambda.Code.fromAsset(
-        path.join(
-          __dirname,
-          "../../node_modules/@ffmpeg-installer/linux-arm64",
-        ),
+        path.join(__dirname, ".."),
+        {
+          assetHashType: cdk.AssetHashType.OUTPUT,
+          bundling: {
+            image: lambda.Runtime.NODEJS_24_X.bundlingImage,
+            local: {
+              tryBundle: (outputDir) => {
+                bundleFfmpegLayer({ outputDir });
+                return true;
+              },
+            },
+          },
+        },
       ),
       compatibleArchitectures: [lambda.Architecture.ARM_64],
     });
