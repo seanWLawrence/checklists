@@ -14,7 +14,7 @@ const errorMessages = {
   conflict: "This journal changed before the recording finished. Download the audio and add it to the current entry.",
   invalid: "This draft couldn't be saved. Download the audio before making another entry.",
   "sign-in": "Sign back in to finish this save.",
-  error: "Couldn't save the journal. Retry when you're back online.",
+  error: "Couldn't finish saving the journal. Your audio is still on this device. Tap Retry to try again.",
 };
 
 function download(file: File) {
@@ -154,11 +154,18 @@ function JournalAudioOutbox({ username }: { username: string }) {
       {actionError && <p role="alert">{actionError}</p>}
       {drafts.map((draft) => {
         const date = draft.fields.find(([key]) => key === "createdAtLocal")?.[1];
+        const allUploaded = draft.audio.every(({ asset }) => !!asset);
+        const readyToSave = draft.audio.every(({ transcriptionMode, transcript }) => transcriptionMode === "skip" || !!transcript);
+        const waitingMessage = !allUploaded
+          ? "Audio saved on this device. Upload resumes when Checklists is open and online."
+          : readyToSave
+            ? "Audio uploaded. Finishing the journal save when Checklists is open and online."
+            : "Audio uploaded. Transcription and saving resume when Checklists is open and online.";
         return (
           <div key={draft.id} className="max-w-prose space-y-1 rounded border border-zinc-300 p-2">
             <p role="status">
               <strong>{date} journal:</strong>{" "}
-              {draft.error ?? "Saved on this device. Uploading and processing when Checklists is open and online."}
+              {draft.error ?? waitingMessage}
             </p>
             <div className="flex flex-wrap gap-2">
               {draft.error && (
