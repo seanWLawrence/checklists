@@ -10,6 +10,8 @@ import { useJournalAudioPreview } from "../lib/journal-audio-preview";
 import { advanceQueuedJournal, type QueuedJournal } from "../lib/journal-audio-outbox";
 import { getQueuedJournals, putQueuedJournal, removeQueuedJournal, subscribeToQueuedJournals, updateFailedQueuedJournal } from "../lib/journal-audio-storage";
 
+const SAVED_NOTICE_MS = 6_000;
+
 const errorMessages = {
   conflict: "This journal changed before the recording finished. Download the audio and add it to the current entry.",
   invalid: "This draft couldn't be saved. Download the audio before making another entry.",
@@ -36,9 +38,15 @@ function JournalAudioOutbox({ username }: { username: string }) {
   const busy = useRef(false);
   const refreshRequested = useRef(false);
   const [drafts, setDrafts] = useState<QueuedJournal[]>([]);
-  const [saved, setSaved] = useState(false);
+  const [savedNotice, setSavedNotice] = useState(0);
   const [storageError, setStorageError] = useState(false);
   const [actionError, setActionError] = useState<string>();
+
+  useEffect(() => {
+    if (!savedNotice) return;
+    const timeout = window.setTimeout(() => setSavedNotice(0), SAVED_NOTICE_MS);
+    return () => window.clearTimeout(timeout);
+  }, [savedNotice]);
 
   async function updateFailedDraft(draft: QueuedJournal, action: "retry" | "discard") {
     if (action === "discard" && !window.confirm(
@@ -107,7 +115,7 @@ function JournalAudioOutbox({ username }: { username: string }) {
           if (completed) {
             await removeQueuedJournal(draft.id);
             if (active) {
-              setSaved(true);
+              setSavedNotice((notice) => notice + 1);
               router.refresh();
             }
           }
@@ -145,11 +153,11 @@ function JournalAudioOutbox({ username }: { username: string }) {
     };
   }, [router, username]);
 
-  if (!storageError && !actionError && !drafts.length && !saved) return null;
+  if (!storageError && !actionError && !drafts.length && !savedNotice) return null;
 
   return (
     <aside className="space-y-2 px-5 py-2 text-sm" aria-label="Journal recording saves">
-      {saved && <p role="status">Journal recording saved.</p>}
+      {savedNotice > 0 && <p role="status">Journal recording saved.</p>}
       {storageError && <p role="alert">Couldn’t read recordings saved on this device.</p>}
       {actionError && <p role="alert">{actionError}</p>}
       {drafts.map((draft) => {

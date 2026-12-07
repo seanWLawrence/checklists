@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { QueuedJournal } from "../lib/journal-audio-outbox";
+import { advanceQueuedJournal, type QueuedJournal } from "../lib/journal-audio-outbox";
 import { getQueuedJournals, updateFailedQueuedJournal } from "../lib/journal-audio-storage";
 import { JournalAudioOutboxPreview } from "./journal-audio-outbox.client";
 
@@ -11,6 +11,7 @@ vi.mock("@/hooks/use-transcription", () => ({ runTranscription: vi.fn() }));
 vi.mock("@/lib/upload-asset", () => ({ uploadAsset: vi.fn() }));
 vi.mock("../actions/save-queued-journal.action", () => ({ saveQueuedJournalAction: vi.fn() }));
 vi.mock("../lib/journal-audio-preview", () => ({ useJournalAudioPreview: () => "on" }));
+vi.mock("../lib/journal-audio-outbox", () => ({ advanceQueuedJournal: vi.fn() }));
 vi.mock("../lib/journal-audio-storage", () => ({
   getQueuedJournals: vi.fn(),
   putQueuedJournal: vi.fn(),
@@ -44,6 +45,7 @@ beforeEach(() => {
 });
 afterEach(() => {
   cleanup();
+  vi.useRealTimers();
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
   vi.clearAllMocks();
@@ -73,4 +75,21 @@ describe("failed journal upload controls", () => {
     expect(await screen.findByText("Couldn’t discard this draft. It’s still on this device.")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Download journal draft" })).toBeTruthy();
   });
+});
+
+
+it("dismisses only the save confirmation after six seconds", async () => {
+  vi.useFakeTimers();
+  vi.mocked(advanceQueuedJournal).mockResolvedValue(true);
+  vi.spyOn(navigator, "onLine", "get").mockReturnValue(true);
+  vi.mocked(getQueuedJournals).mockResolvedValueOnce([pending, failed]).mockResolvedValue([failed]);
+
+  await act(async () => { render(<JournalAudioOutboxPreview username="user" />); });
+
+  expect(screen.getByText("Journal recording saved.")).toBeTruthy();
+  await act(async () => { await vi.advanceTimersByTimeAsync(5_999); });
+  expect(screen.getByText("Journal recording saved.")).toBeTruthy();
+  await act(async () => { await vi.advanceTimersByTimeAsync(1); });
+  expect(screen.queryByText("Journal recording saved.")).toBeNull();
+  expect(screen.getByRole("button", { name: "Discard failed upload" })).toBeTruthy();
 });
