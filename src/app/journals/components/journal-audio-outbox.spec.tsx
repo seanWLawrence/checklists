@@ -1,0 +1,76 @@
+// @vitest-environment jsdom
+
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type { QueuedJournal } from "../lib/journal-audio-outbox";
+import { getQueuedJournals, updateFailedQueuedJournal } from "../lib/journal-audio-storage";
+import { JournalAudioOutboxPreview } from "./journal-audio-outbox.client";
+
+vi.mock("next/navigation", () => ({ useRouter: () => router }));
+vi.mock("@/hooks/use-transcription", () => ({ runTranscription: vi.fn() }));
+vi.mock("@/lib/upload-asset", () => ({ uploadAsset: vi.fn() }));
+vi.mock("../actions/save-queued-journal.action", () => ({ saveQueuedJournalAction: vi.fn() }));
+vi.mock("../lib/journal-audio-preview", () => ({ useJournalAudioPreview: () => "on" }));
+vi.mock("../lib/journal-audio-storage", () => ({
+  getQueuedJournals: vi.fn(),
+  putQueuedJournal: vi.fn(),
+  removeQueuedJournal: vi.fn(),
+  subscribeToQueuedJournals: () => () => {},
+  updateFailedQueuedJournal: vi.fn(),
+}));
+
+const router = { refresh: vi.fn() };
+const failed: QueuedJournal = {
+  id: "failed",
+  username: "user",
+  fields: [["createdAtLocal", "2026-12-06"]],
+  audio: [{ file: new File(["audio"], "memo.m4a"), transcriptionMode: "auto" }],
+  error: "Couldn’t upload.",
+};
+const pending = {
+  ...failed,
+  id: "pending",
+  fields: [["createdAtLocal", "2026-12-07"]] as QueuedJournal["fields"],
+  error: undefined,
+};
+
+beforeEach(() => {
+  vi.stubGlobal("indexedDB", {});
+  vi.spyOn(document, "visibilityState", "get").mockReturnValue("visible");
+  vi.spyOn(navigator, "onLine", "get").mockReturnValue(false);
+  vi.spyOn(window, "confirm").mockReturnValue(false);
+  vi.mocked(getQueuedJournals).mockResolvedValue([failed, pending]);
+  vi.mocked(updateFailedQueuedJournal).mockResolvedValue(true);
+});
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+  vi.clearAllMocks();
+});
+
+describe("failed journal upload controls", () => {
+  it("asks for confirmation and removes only the failed draft after discarding", async () => {
+    render(<JournalAudioOutboxPreview username="user" />);
+    const discard = await screen.findByRole("button", { name: "Discard failed upload" });
+    expect(screen.getAllByRole("button", { name: "Discard failed upload" })).toHaveLength(1);
+    fireEvent.click(discard);
+    expect(window.confirm).toHaveBeenCalledWith(expect.stringContaining("Download a copy first"));
+    expect(updateFailedQueuedJournal).not.toHaveBeenCalled();
+
+    vi.mocked(window.confirm).mockReturnValue(true);
+    fireEvent.click(discard);
+    await waitFor(() => expect(screen.queryByText("Couldn’t upload.", { exact: false })).toBeNull());
+    expect(updateFailedQueuedJournal).toHaveBeenCalledWith({ id: "failed", username: "user", action: "discard" });
+    expect(screen.getByText("2026-12-07 journal:")).toBeTruthy();
+  });
+
+  it("keeps an actionable failed draft if storage rejects deletion", async () => {
+    vi.mocked(window.confirm).mockReturnValue(true);
+    vi.mocked(updateFailedQueuedJournal).mockRejectedValue(new Error("Storage unavailable"));
+    render(<JournalAudioOutboxPreview username="user" />);
+    fireEvent.click(await screen.findByRole("button", { name: "Discard failed upload" }));
+    expect(await screen.findByText("Couldn’t discard this draft. It’s still on this device.")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Download journal draft" })).toBeTruthy();
+  });
+});

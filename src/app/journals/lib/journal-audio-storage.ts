@@ -42,6 +42,27 @@ export async function removeQueuedJournal(id: string) {
   await transaction("readwrite", (s) => s.delete(id));
 }
 
+export async function updateFailedQueuedJournal({
+  id,
+  username,
+  action,
+}: Pick<QueuedJournal, "id" | "username"> & { action: "retry" | "discard" }) {
+  // Read and change the same row in one transaction. A stale browser tab
+  // must not delete an active retry, or resurrect a discarded draft.
+  const draft = await transaction<QueuedJournal | undefined>("readwrite", (store) => {
+    const request = store.get(id);
+    request.addEventListener("success", () => {
+      const current: QueuedJournal | undefined = request.result;
+      if (current?.username !== username || !current.error) return;
+      if (action === "discard") store.delete(id);
+      else store.put({ ...current, error: undefined });
+    });
+    return request;
+  });
+  window.dispatchEvent(new Event(changeEvent));
+  return draft?.username === username && Boolean(draft.error);
+}
+
 export function subscribeToQueuedJournals(listener: () => void) {
   window.addEventListener(changeEvent, listener);
   return () => window.removeEventListener(changeEvent, listener);

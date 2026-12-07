@@ -8,7 +8,7 @@ import { uploadAsset } from "@/lib/upload-asset";
 import { saveQueuedJournalAction } from "../actions/save-queued-journal.action";
 import { useJournalAudioPreview } from "../lib/journal-audio-preview";
 import { advanceQueuedJournal, type QueuedJournal } from "../lib/journal-audio-outbox";
-import { getQueuedJournals, putQueuedJournal, removeQueuedJournal, subscribeToQueuedJournals } from "../lib/journal-audio-storage";
+import { getQueuedJournals, putQueuedJournal, removeQueuedJournal, subscribeToQueuedJournals, updateFailedQueuedJournal } from "../lib/journal-audio-storage";
 
 const errorMessages = {
   conflict: "This journal changed before the recording finished. Download the audio and add it to the current entry.",
@@ -38,6 +38,25 @@ function JournalAudioOutbox({ username }: { username: string }) {
   const [drafts, setDrafts] = useState<QueuedJournal[]>([]);
   const [saved, setSaved] = useState(false);
   const [storageError, setStorageError] = useState(false);
+  const [actionError, setActionError] = useState<string>();
+
+  async function updateFailedDraft(draft: QueuedJournal, action: "retry" | "discard") {
+    if (action === "discard" && !window.confirm(
+      "Discard this failed journal draft and its audio from this device? Download a copy first if you want to keep it. Any saved journal entry will stay unchanged.",
+    )) return;
+
+    setActionError(undefined);
+    try {
+      const changed = await updateFailedQueuedJournal({ id: draft.id, username, action });
+      if (action === "discard" && changed) {
+        setDrafts((current) => current.filter(({ id }) => id !== draft.id));
+      }
+    } catch {
+      setActionError(action === "discard"
+        ? "Couldn’t discard this draft. It’s still on this device."
+        : "Couldn’t retry this draft. It’s still on this device.");
+    }
+  }
 
   useEffect(() => {
     if (!("indexedDB" in window)) return;
@@ -126,12 +145,13 @@ function JournalAudioOutbox({ username }: { username: string }) {
     };
   }, [router, username]);
 
-  if (!storageError && !drafts.length && !saved) return null;
+  if (!storageError && !actionError && !drafts.length && !saved) return null;
 
   return (
     <aside className="space-y-2 px-5 py-2 text-sm" aria-label="Journal recording saves">
       {saved && <p role="status">Journal recording saved.</p>}
       {storageError && <p role="alert">Couldn’t read recordings saved on this device.</p>}
+      {actionError && <p role="alert">{actionError}</p>}
       {drafts.map((draft) => {
         const date = draft.fields.find(([key]) => key === "createdAtLocal")?.[1];
         return (
@@ -143,16 +163,21 @@ function JournalAudioOutbox({ username }: { username: string }) {
             <div className="flex flex-wrap gap-2">
               {draft.error && (
                 <>
-                <Button type="button" variant="outline" onClick={() => {
-                  void putQueuedJournal({ ...draft, error: undefined }, true).catch(() => setStorageError(true));
-                }}>
-                  Retry
-                </Button>
-                <Button type="button" variant="ghost" onClick={() => {
-                  download(new File([JSON.stringify({ fields: draft.fields, transcripts: draft.audio.map(({ transcript }) => transcript) }, null, 2)], `journal-${date ?? "draft"}.json`, { type: "application/json" }));
-                }}>
-                  Download journal draft
-                </Button>
+                  <Button variant="outline" onClick={() => void updateFailedDraft(draft, "retry")}>
+                    Retry
+                  </Button>
+                  <Button variant="ghost" onClick={() => {
+                    download(new File([JSON.stringify({ fields: draft.fields, transcripts: draft.audio.map(({ transcript }) => transcript) }, null, 2)], `journal-${date ?? "draft"}.json`, { type: "application/json" }));
+                  }}>
+                    Download journal draft
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    className="text-destructive hover:text-destructive"
+                    onClick={() => void updateFailedDraft(draft, "discard")}
+                  >
+                    Discard failed upload
+                  </Button>
                 </>
               )}
               {draft.audio.map(({file}, index) => (
