@@ -9,7 +9,7 @@ import { JournalAnalyticsLink } from "./journal-analytics-link";
 import { JournalAssetsLink } from "./journal-assets-link";
 import { TodayJournalLink } from "./today-journal-link";
 import { isAdminUsername } from "@/lib/auth/is-admin-username";
-import { JournalAudioOutbox } from "@/app/journals/components/journal-audio-outbox.client";
+import { JournalAudioOutboxPreview } from "@/app/journals/components/journal-audio-outbox.client";
 import { ThemeToggleButton } from "./theme-toggle-button.client";
 
 const TopNavigation: React.FC<{ getUserFn?: typeof getUser }> = async ({
@@ -120,7 +120,7 @@ const TopNavigation: React.FC<{ getUserFn?: typeof getUser }> = async ({
           ></MenuButton>
         )}
       </nav>
-      {userMaybe.map<React.ReactNode>((user) => <JournalAudioOutbox key={user.username} username={user.username} />).orDefault(null)}
+      {userMaybe.map<React.ReactNode>((user) => <JournalAudioOutboxPreview key={user.username} username={user.username} />).orDefault(null)}
     </>
   );
 };

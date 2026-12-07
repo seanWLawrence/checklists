@@ -6,6 +6,7 @@ import { Button } from "@/components/button";
 import { runTranscription } from "@/hooks/use-transcription";
 import { uploadAsset } from "@/lib/upload-asset";
 import { saveQueuedJournalAction } from "../actions/save-queued-journal.action";
+import { useJournalAudioPreview } from "../lib/journal-audio-preview";
 import { advanceQueuedJournal, type QueuedJournal } from "../lib/journal-audio-outbox";
 import { getQueuedJournals, putQueuedJournal, removeQueuedJournal, subscribeToQueuedJournals } from "../lib/journal-audio-storage";
 
@@ -25,7 +26,12 @@ function download(file: File) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-export function JournalAudioOutbox({ username }: { username: string }) {
+export function JournalAudioOutboxPreview({ username }: { username: string }) {
+  const preview = useJournalAudioPreview(username);
+  return preview === "off" ? null : <JournalAudioOutbox username={username} />;
+}
+
+function JournalAudioOutbox({ username }: { username: string }) {
   const router = useRouter();
   const busy = useRef(false);
   const refreshRequested = useRef(false);

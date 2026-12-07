@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/button";
 import { putQueuedJournal } from "../lib/journal-audio-storage";
+import { setJournalAudioPreview, useJournalAudioPreview } from "../lib/journal-audio-preview";
 import type { QueuedAudio } from "../lib/journal-audio-outbox";
 import { SubmitButton } from "@/components/submit-button";
 import { Heading } from "@/components/heading";
@@ -42,6 +43,7 @@ export const JournalFormClient: React.FC<{
   username: string;
 }> = ({ journal, sortedAssets, username }) => {
   const router = useRouter();
+  const previewEnabled = useJournalAudioPreview(username) === "enabled";
   const audioRef = useRef<QueuedAudio[]>([]);
   const committing = useRef(false);
   const importRef = useRef<HTMLInputElement>(null);
@@ -65,6 +67,10 @@ export const JournalFormClient: React.FC<{
   const [isRecording, setIsRecording] = useState(false);
 
   const onSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+    if (!previewEnabled && !audioRef.current.length) {
+      if ((isRecording || isTranscribing || isUploading) && !window.confirm("Are you sure?")) event.preventDefault();
+      return;
+    }
     if (committing.current || isRecording) {
       event.preventDefault();
       if (isRecording) setAudioError("Tap Finish and wait for the recording to appear before saving.");
@@ -169,9 +175,23 @@ export const JournalFormClient: React.FC<{
           onTranscribingChangeAction={setIsTranscribing}
           onUploadingChangeAction={setIsUploading}
           onRecordingChangeAction={setIsRecording}
-          onRecordedAudioAction={addAudio}
+          onRecordedAudioAction={previewEnabled ? addAudio : undefined}
         />
 
+        <label className="flex items-center gap-2 text-sm">
+          <input
+            type="checkbox"
+            checked={previewEnabled}
+            disabled={isRecording || isUploading || isTranscribing || audio.length > 0 || savingOnDevice}
+            onChange={(event) => {
+              const enabled = event.currentTarget.checked;
+              if (!setJournalAudioPreview(username, enabled)) setAudioError("Audio preview isn’t available on this device.");
+              else setAudioError("");
+            }}
+          />
+          Try faster audio saves on this device
+        </label>
+        {(previewEnabled || audio.length > 0) && (
         <div className="space-y-2">
           <input
             ref={importRef}
@@ -207,8 +227,9 @@ export const JournalFormClient: React.FC<{
           {audio.length > 0 && (
             <p className="text-sm">Save keeps your recording on this device first. If iOS pauses it, processing resumes when you reopen Checklists online.</p>
           )}
-          {audioError && <p role="alert" className="text-sm text-rose-600">{audioError}</p>}
         </div>
+        )}
+        {audioError && <p role="alert" className="text-sm text-rose-600">{audioError}</p>}
 
         <Fieldset legend={"Ratings"}>
           {JOURNAL_RATING_FIELDS.map(({ formName, key, label }) => (
