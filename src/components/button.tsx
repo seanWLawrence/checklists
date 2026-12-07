@@ -1,27 +1,15 @@
 "use client";
-import { buttonClassName } from "./button-classes";
 
-export const Button: React.FC<
-  {
-    children: React.ReactNode;
-    variant?: "outline" | "primary" | "ghost";
-  } & React.ButtonHTMLAttributes<HTMLButtonElement>
-> = ({ children, variant = "outline", ...rest }) => {
-  return (
-    <div>
-      <button
-        {...rest}
-        className={buttonClassName({
-          variant,
-          className: rest.className,
-          disabled: rest.disabled,
-        })}
-        onClick={(e) => {
-          rest.onClick?.(e);
-        }}
-      >
-        <span className="text-nowrap whitespace-nowrap">{children}</span>
-      </button>
-    </div>
-  );
-};
+import { Button as UIButton } from "@/components/ui/button";
+import { toButtonVariant } from "./button-classes";
+
+export function Button({
+  variant = "outline",
+  type = "button",
+  ...props
+}: Omit<React.ComponentProps<typeof UIButton>, "variant" | "render" | "children"> & {
+  children?: React.ReactNode;
+  variant?: "outline" | "primary" | "ghost";
+}) {
+  return <UIButton type={type} variant={toButtonVariant(variant)} {...props} />;
+}

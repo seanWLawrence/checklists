@@ -2,6 +2,7 @@
 
 import { useActionState, useMemo, useState } from "react";
 
+import { Checkbox } from "@/components/ui/checkbox";
 import { Fieldset } from "@/components/fieldset";
 import { Input } from "@/components/input";
 import { Label } from "@/components/label";
@@ -85,15 +86,14 @@ export const CreateApiTokenForm: React.FC = () => {
                   key={scope}
                   className="inline-flex items-center gap-2 rounded border border-zinc-200 dark:border-zinc-700 px-2 py-1 text-sm"
                 >
-                  <input
-                    type="checkbox"
+                  <Checkbox
                     name="scopes"
                     value={scope}
                     checked={checked}
-                    onChange={(event) => {
+                    onCheckedChange={(isChecked) => {
                       const next = new Set(selectedScopes);
 
-                      if (event.target.checked) {
+                      if (isChecked === true) {
                         next.add(scope);
                       } else {
                         next.delete(scope);
@@ -101,7 +101,6 @@ export const CreateApiTokenForm: React.FC = () => {
 
                       setSelectedScopes(next);
                     }}
-                    className="accent-blue-500"
                   />
                   <span>{scopeLabel(scope)}</span>
                 </label>

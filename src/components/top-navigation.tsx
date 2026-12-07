@@ -29,12 +29,13 @@ const TopNavigation: React.FC<{ getUserFn?: typeof getUser }> = async ({
 
         {userMaybe.isJust() && (
           <MenuButton
+            aria-label="App navigation"
             menu={
               <div
                 className="flex flex-col space-y-2"
                 data-testid="top-navigation-links"
               >
-                <div className="flex space-x-1 items-center">
+                <div className="flex flex-wrap items-center gap-1">
                   <LinkButton href="/checklists" variant="ghost" prefetch={true}>
                     Checklists
                   </LinkButton>
@@ -50,7 +51,7 @@ const TopNavigation: React.FC<{ getUserFn?: typeof getUser }> = async ({
                   </LinkButton>
                 </div>
 
-                <div className="flex space-x-1 items-center">
+                <div className="flex flex-wrap items-center gap-1">
                   <LinkButton href="/journals" variant="ghost" prefetch={true}>
                     Journals
                   </LinkButton>
@@ -68,7 +69,7 @@ const TopNavigation: React.FC<{ getUserFn?: typeof getUser }> = async ({
                   <JournalAssetsLink />
                 </div>
 
-                <div className="flex space-x-1 items-center">
+                <div className="flex flex-wrap items-center gap-1">
                   <LinkButton href="/notes" variant="ghost" prefetch={true}>
                     Notes
                   </LinkButton>
@@ -80,7 +81,7 @@ const TopNavigation: React.FC<{ getUserFn?: typeof getUser }> = async ({
                   </LinkButton>
                 </div>
 
-                <div className="flex space-x-1 items-center">
+                <div className="flex flex-wrap items-center gap-1">
                   <LinkButton href="/logs" variant="ghost" prefetch={true}>
                     Logs
                   </LinkButton>
@@ -92,13 +93,13 @@ const TopNavigation: React.FC<{ getUserFn?: typeof getUser }> = async ({
                   </LinkButton>
                 </div>
 
-                <div className="flex space-x-1 items-center">
+                <div className="flex flex-wrap items-center gap-1">
                   <LinkButton href="/files" variant="ghost" prefetch={true}>
                     Files
                   </LinkButton>
                 </div>
 
-                <div className="flex space-x-1 items-center">
+                <div className="flex flex-wrap items-center gap-1">
                   {canAccessAdmin && (
                     <>
                       <LinkButton href="/admin" variant="ghost" prefetch={true}>

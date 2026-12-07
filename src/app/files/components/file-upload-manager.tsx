@@ -1,6 +1,7 @@
 "use client";
 
 import { ChangeEvent, DragEvent, useRef, useState } from "react";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Button } from "@/components/button";
 import { uploadFileToPresignedUrl } from "@/lib/upload-file-to-presigned-url";
 
@@ -60,7 +61,7 @@ export const FileUploadManager = () => {
   return <section className="space-y-2">
     <div className="w-full rounded-lg border-2 border-dashed border-zinc-400 px-8 py-12 text-center dark:border-zinc-600" onDragOver={(event) => event.preventDefault()} onDrop={onDrop}>
       <p className="text-sm">Drop files here, or choose files to upload. Maximum 100 MB each.</p>
-      <label className="mt-3 flex items-center justify-center gap-2 text-sm"><input type="checkbox" checked={keepContentOutOfAi} onChange={(event) => setKeepContentOutOfAi(event.target.checked)} /> Keep content out of AI processing</label>
+      <label className="mt-3 flex items-center justify-center gap-2 text-sm"><Checkbox checked={keepContentOutOfAi} onCheckedChange={(checked) => setKeepContentOutOfAi(checked === true)} /> Keep content out of AI processing</label>
       <div className="mt-3 flex justify-center"><Button type="button" variant="outline" onClick={() => inputRef.current?.click()}>Choose files</Button></div>
       <input ref={inputRef} className="hidden" type="file" multiple onChange={onChange} />
     </div>

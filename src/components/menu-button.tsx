@@ -1,90 +1,43 @@
 "use client";
-import { useFormStatus } from "react-dom";
+
+import { startTransition, useState } from "react";
+import { Popover, PopoverContent, PopoverTitle, PopoverTrigger } from "@/components/ui/popover";
 import { cn } from "@/lib/cn";
-import { Spinner } from "./spinner";
-import { useEffect, useRef, useState, useTransition } from "react";
 import { MenuButtonIcon } from "./icons/menu-button-icon";
 import { Button } from "./button";
 
-export const MenuButton: React.FC<
-  {
-    menu: React.ReactNode;
-    children?: React.ReactNode;
-    variant?: "outline" | "primary" | "ghost";
-    icon?: React.ReactNode;
-  } & React.ButtonHTMLAttributes<HTMLButtonElement>
-> = ({
+export function MenuButton({
+  menu,
   children,
   variant = "ghost",
-  menu,
   icon = <MenuButtonIcon />,
-  ...rest
-}) => {
-  const { pending } = useFormStatus();
-  const [, startTransition] = useTransition();
-  const [visible, setVisible] = useState<boolean>(false);
-
-  const ref = useRef<null | HTMLDivElement>(null);
-
-  useEffect(() => {
-    const outsideClickListener = (event: MouseEvent) => {
-      if (event?.target && !ref.current?.contains(event.target as Node)) {
-        setVisible(false);
-      }
-    };
-
-    document.addEventListener("click", outsideClickListener);
-
-    return () => {
-      document.removeEventListener("click", outsideClickListener);
-    };
-  }, []);
+  className,
+  ...props
+}: React.ComponentProps<typeof Button> & {
+  menu: React.ReactNode;
+  icon?: React.ReactNode;
+}) {
+  const [open, setOpen] = useState(false);
+  const label = props["aria-label"] ?? "More options";
 
   return (
-    <div className="relative" ref={ref}>
-      <Button
-        {...rest}
-        variant={variant}
-        className={cn("p-.5", rest.className)}
-        onClick={() => {
-          startTransition(() => {
-            setVisible((prev) => !prev);
-          });
-        }}
-        type="button"
-      >
-        <span className="flex items-center space-x-1">
-          {children && <span>{children}</span>}
-
-          {icon}
-
-          {pending && (
-            <Spinner
-              className={cn("animate-in fade-in duration-1000", {
-                "text-zinc-900": variant === "outline",
-                "text-zinc-200": variant === "ghost",
-                "text-zinc-50": variant === "primary",
-              })}
-            />
-          )}
-        </span>
-      </Button>
-
-      <div
-        className={cn(
-          "z-10 border-2 border-zinc-900 rounded-lg p-2 -mt-[.125rem] absolute bg-white text-zinc-900 animate-in fade-in duration-200 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200",
-          {
-            hidden: !visible,
-          },
-        )}
-        onClick={() => {
-          startTransition(() => {
-            setVisible(false);
-          });
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverTrigger render={<Button {...props} variant={variant} type="button" className={cn("px-1.5", className)} aria-label={children ? props["aria-label"] : label} />}>
+        {children}
+        {icon}
+      </PopoverTrigger>
+      <PopoverContent
+        align="start"
+        className="w-max max-w-[calc(100vw-1rem)] gap-0 p-2"
+        onClick={(event) => {
+          if (event.target instanceof Element && event.target.closest("button, a[href]")) {
+            startTransition(() => setOpen(false));
+          }
         }}
       >
+        <PopoverTitle className="sr-only">{label}</PopoverTitle>
         {menu}
-      </div>
-    </div>
+      </PopoverContent>
+    </Popover>
   );
-};
+}

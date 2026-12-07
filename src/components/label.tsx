@@ -1,19 +1,16 @@
-"use client";
+import { Label as UILabel } from "@/components/ui/label";
 import { cn } from "@/lib/cn";
 
-export const Label: React.FC<
-  {
-    children?: React.ReactNode;
-    label: React.ReactNode;
-  } & React.LabelHTMLAttributes<HTMLLabelElement>
-> = ({ children, label, ...rest }) => {
+export function Label({
+  children,
+  label,
+  className,
+  ...props
+}: React.LabelHTMLAttributes<HTMLLabelElement> & { label: React.ReactNode }) {
   return (
-    <label
-      {...rest}
-      className={cn("flex flex-col space-y-1 w-full", rest.className)}
-    >
-      <span className="text-xs text-zinc-600 dark:text-zinc-300">{label}</span>
+    <UILabel {...props} className={cn("w-full flex-col items-start gap-1.5 leading-normal", className)}>
+      <span className="text-xs text-muted-foreground">{label}</span>
       {children}
-    </label>
+    </UILabel>
   );
-};
+}

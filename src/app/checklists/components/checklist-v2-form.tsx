@@ -4,6 +4,7 @@ import { SubmitButton } from "@/components/submit-button";
 import { Heading } from "@/components/heading";
 import { ChecklistV2 } from "../checklist-v2.types";
 import { Label } from "@/components/label";
+import { Textarea } from "@/components/textarea";
 import { Input } from "@/components/input";
 import { MenuButton } from "@/components/menu-button";
 import { Maybe } from "purify-ts/Maybe";
@@ -246,10 +247,9 @@ export const ChecklistV2Form: React.FC<{
         )}
 
         <Label label="Content">
-          <textarea
+          <Textarea
             name="content"
             defaultValue={checklist?.content}
-            className="rounded-lg py-1 px-2 text-sm border-2 border-zinc-900 max-w-prose w-full bg-white text-zinc-900 placeholder:text-zinc-500 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:placeholder:text-zinc-500"
             rows={20}
             required
             ref={contentRef}

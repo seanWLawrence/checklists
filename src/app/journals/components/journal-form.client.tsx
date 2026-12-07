@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import { Switch } from "@/components/ui/switch";
 import { Button } from "@/components/button";
 import { putQueuedJournal } from "../lib/journal-audio-storage";
 import { setJournalAudioPreview, useJournalAudioPreview } from "../lib/journal-audio-preview";
@@ -179,12 +180,10 @@ export const JournalFormClient: React.FC<{
         />
 
         <label className="flex items-center gap-2 text-sm">
-          <input
-            type="checkbox"
+          <Switch
             checked={previewEnabled}
             disabled={isRecording || isUploading || isTranscribing || audio.length > 0 || savingOnDevice}
-            onChange={(event) => {
-              const enabled = event.currentTarget.checked;
+            onCheckedChange={(enabled) => {
               if (!setJournalAudioPreview(username, enabled)) setAudioError("Audio preview isn’t available on this device.");
               else setAudioError("");
             }}

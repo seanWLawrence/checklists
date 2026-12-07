@@ -1,3 +1,4 @@
+import { Card } from "@/components/ui/card";
 import { LinkButton } from "@/components/link-button";
 import { Heading } from "@/components/heading";
 
@@ -34,10 +35,10 @@ const ChecklistsV2: React.FC = async () => {
             <p className="text-sm text-zinc-700">No items.</p>
           )}
 
-          <div className="space-y-1">
+          <div className="space-y-3">
             {categorizedChecklists.map(({ category, items }) => {
               return (
-                <div className="flex flex-col space-y-1" key={category}>
+                <Card size="sm" className="gap-2 px-4" key={category}>
                   <Heading level={3}>{category}</Heading>
 
                   <div className="flex flex-wrap" key={category}>
@@ -54,7 +55,7 @@ const ChecklistsV2: React.FC = async () => {
                       );
                     })}
                   </div>
-                </div>
+                </Card>
               );
             })}
           </div>

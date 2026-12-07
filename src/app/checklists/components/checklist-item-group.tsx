@@ -28,7 +28,7 @@ export const ChecklistItemGroup: React.FC<{
   groupBy: "section" | "context";
   showCompleted: boolean;
   updatedAtIso: Date;
-  onChange: React.ChangeEventHandler<HTMLInputElement>;
+  onChange: () => void;
 }> = ({
   groupId,
   name,
@@ -80,7 +80,7 @@ export const ChecklistItemGroup: React.FC<{
                     defaultChecked={item.completed}
                     name={`item__${item.id}`}
                     note={note || undefined}
-                    onChange={onChange}
+                    onCheckedChange={onChange}
                   >
                     {"This is hidden"}
                   </Checkbox>
@@ -97,7 +97,7 @@ export const ChecklistItemGroup: React.FC<{
                   defaultChecked={item.completed}
                   name={`item__${item.id}`}
                   note={note || undefined}
-                  onChange={onChange}
+                  onCheckedChange={onChange}
                 >
                   <div className="flex justify-between w-full">
                     <span>{item.name}</span>

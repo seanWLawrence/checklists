@@ -1,27 +1,22 @@
-import { Heading } from "@/components/heading";
+import { FieldLegend, FieldSet } from "@/components/ui/field";
 import { cn } from "@/lib/cn";
 
-export const Fieldset: React.FC<
-  React.PropsWithChildren<{
-    legend: React.ReactNode;
-    className?: string;
-    legendClassName?: string;
-  }>
-> = ({ legend, className, legendClassName, children }) => {
+export function Fieldset({
+  legend,
+  className,
+  legendClassName,
+  children,
+}: React.PropsWithChildren<{
+  legend: React.ReactNode;
+  className?: string;
+  legendClassName?: string;
+}>) {
   return (
-    <fieldset
-      className={cn(
-        "space-y-1 border-2 border-zinc-700 dark:border-zinc-500 px-3 pb-3 rounded-lg w-full min-w-48",
-        className,
-      )}
-    >
-      <Heading
-        level="legend"
-        className={cn("flex items-center space-x-2", legendClassName)}
-      >
+    <FieldSet className={cn("w-full min-w-0 gap-2 rounded-lg border border-border bg-card px-3 pb-3 text-card-foreground", className)}>
+      <FieldLegend className={cn("mb-1 flex max-w-full items-center gap-2 px-1", legendClassName)}>
         {legend}
-      </Heading>
+      </FieldLegend>
       {children}
-    </fieldset>
+    </FieldSet>
   );
-};
+}

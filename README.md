@@ -6,6 +6,7 @@ Personal app for recurring checklists and journaling.
 
 - Quickstart: `docs/quickstart.md`
 - User guide: `docs/user-guide.md`
+- UI components: `docs/ui-components.md`
 - Public API guide: `docs/public-api.md`
 - Public API OpenAPI spec: `docs/public-api.openapi.yaml`
 - Infra / CDK setup: `infra/README.md`
