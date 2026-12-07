@@ -5,6 +5,7 @@ import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest
 import { Button } from "./button";
 import { Checkbox } from "./checkbox";
 import { Input } from "./input";
+import { Fieldset } from "./fieldset";
 import { Label } from "./label";
 import { MenuButton } from "./menu-button";
 import { SubmitButton } from "./submit-button";
@@ -56,6 +57,19 @@ describe("shadcn UI SDK controls", () => {
     });
   });
 
+  it("keeps a native, named fieldset inside the section card", () => {
+    render(
+      <Fieldset legend="Ratings" className="test-card">
+        <Label label="Mood"><input type="range" name="ratingMood" min={1} max={5} /></Label>
+      </Fieldset>,
+    );
+    const ratings = screen.getByRole("group", { name: "Ratings" });
+    expect(ratings.tagName).toBe("FIELDSET");
+    expect(ratings.firstElementChild?.tagName).toBe("LEGEND");
+    expect(ratings.parentElement?.classList.contains("test-card")).toBe(true);
+    expect(ratings.contains(screen.getByRole("slider", { name: "Mood" }))).toBe(true);
+  });
+
   it("exposes the media opt-in as a labeled switch without submitting a form", () => {
     const onSubmit = vi.fn();
     function Preview() {
@@ -89,6 +103,9 @@ describe("shadcn UI SDK controls", () => {
     expect(trigger.getAttribute("aria-expanded")).toBe("true");
     fireEvent.click(menuAction);
     expect(action).toHaveBeenCalledOnce();
-    await waitFor(() => expect(trigger.getAttribute("aria-expanded")).toBe("false"));
+    await waitFor(() => {
+      expect(trigger.getAttribute("aria-expanded")).toBe("false");
+      expect(screen.queryByText("Show completed")).toBeNull();
+    });
   });
 });

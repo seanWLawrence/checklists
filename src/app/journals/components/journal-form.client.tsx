@@ -239,7 +239,7 @@ export const JournalFormClient: React.FC<{
                 min="1"
                 max="5"
                 defaultValue={journal?.checkIn.ratings?.[key] ?? 3}
-                className="accent-blue-500"
+                className="block w-full min-w-0 accent-blue-500"
                 required
               />
             </Label>
