@@ -38,6 +38,8 @@ const validateFilename = (filename: string) => {
 };
 
 const getErrorStatusCode = (error: string): number => {
+  if (error.includes("Switch back to the account")) return 403;
+
   if (
     error.includes("Filename") ||
     error.includes("same-origin") ||
@@ -89,6 +91,11 @@ export async function POST(
       const user = await fromPromise(
         validateUserLoggedIn({ variant: "server-action", request }),
       );
+
+      const expected = request.headers.get("x-checklists-expected-account");
+      if (expected !== null && expected !== encodeURIComponent(user.username)) {
+        return throwE("Switch back to the account that saved the recording.");
+      }
 
       const { filename } = await params;
       const discardSourceAfterTranscription =

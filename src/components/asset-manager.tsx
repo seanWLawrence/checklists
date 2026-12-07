@@ -84,6 +84,7 @@ export const AssetManager: React.FC<{
   onTranscribingChangeAction?: (isTranscribing: boolean) => void;
   onUploadingChangeAction?: (isUploading: boolean) => void;
   onRecordingChangeAction?: (isRecording: boolean) => void;
+  onRecordedAudioAction?: (file: File, transcriptionMode: "auto" | "skip") => void;
   shouldEnableTranscription?: boolean;
   shouldShowRecorder?: boolean;
   shouldShowCaptionField?: boolean;
@@ -98,6 +99,7 @@ export const AssetManager: React.FC<{
   onTranscribingChangeAction,
   onUploadingChangeAction,
   onRecordingChangeAction,
+  onRecordedAudioAction,
   shouldEnableTranscription = Boolean(onTranscribeChangeAction),
   shouldShowRecorder = true,
   shouldShowCaptionField = true,
@@ -249,6 +251,11 @@ export const AssetManager: React.FC<{
     options?: { transcriptionMode: "auto" | "skip" },
   ) => {
     if (!file) {
+      return;
+    }
+
+    if (onRecordedAudioAction) {
+      onRecordedAudioAction(file, options?.transcriptionMode ?? "auto");
       return;
     }
 

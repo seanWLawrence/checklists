@@ -1,6 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import { Button } from "@/components/button";
+import { putQueuedJournal } from "../lib/journal-audio-storage";
+import type { QueuedAudio } from "../lib/journal-audio-outbox";
 import { SubmitButton } from "@/components/submit-button";
 import { Heading } from "@/components/heading";
 import { Journal, JournalAsset } from "../journal.types";
@@ -35,21 +39,78 @@ interface SortedAssetItem extends JournalAsset {
 export const JournalFormClient: React.FC<{
   journal?: Journal;
   sortedAssets: SortedAssetItem[];
-}> = ({ journal, sortedAssets }) => {
+  username: string;
+}> = ({ journal, sortedAssets, username }) => {
+  const router = useRouter();
+  const audioRef = useRef<QueuedAudio[]>([]);
+  const committing = useRef(false);
+  const importRef = useRef<HTMLInputElement>(null);
+  const [audio, setAudio] = useState<QueuedAudio[]>([]);
+  const [audioError, setAudioError] = useState("");
+  const [savingOnDevice, setSavingOnDevice] = useState(false);
+
+  const addAudio = (file: File, transcriptionMode: "auto" | "skip") => {
+    if (!file.size) return;
+    audioRef.current = [...audioRef.current, { file, transcriptionMode }];
+    setAudio(audioRef.current);
+    setAudioError("");
+  };
+
+  const removeAudio = (index: number) => {
+    audioRef.current = audioRef.current.filter((_, i) => i !== index);
+    setAudio(audioRef.current);
+  };
   const [isTranscribing, setIsTranscribing] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
   const [isRecording, setIsRecording] = useState(false);
 
-  const isBusy = isTranscribing || isUploading || isRecording;
-
   const onSubmit = (event: React.FormEvent<HTMLFormElement>) => {
-    if (!isBusy) {
+    if (committing.current || isRecording) {
+      event.preventDefault();
+      if (isRecording) setAudioError("Tap Finish and wait for the recording to appear before saving.");
+      return;
+    }
+    if (!audioRef.current.length) {
+      if ((isTranscribing || isUploading) && !window.confirm("An attachment is still processing. Save without it?")) {
+        event.preventDefault();
+      }
       return;
     }
 
-    if (!window.confirm("Are you sure?")) {
-      event.preventDefault();
+    event.preventDefault();
+    if (isTranscribing || isUploading) {
+      setAudioError("A separate attachment is processing. Finish or remove it before saving this recording.");
+      return;
     }
+
+    const form = new FormData(event.currentTarget);
+    if (journal && form.get("createdAtLocal") !== journal.createdAtLocal) {
+      setAudioError("Save the journal date change separately before adding a recording.");
+      return;
+    }
+    const fields: [string, string][] = [];
+    for (const [key, value] of form.entries()) {
+      if (typeof value === "string") fields.push([key, value]);
+    }
+
+    committing.current = true;
+    setSavingOnDevice(true);
+    setAudioError("");
+    void (async () => {
+      try {
+        await putQueuedJournal({
+          id: crypto.randomUUID(),
+          username,
+          fields,
+          audio: audioRef.current,
+        }, true);
+        router.push("/journals");
+      } catch {
+        committing.current = false;
+        setSavingOnDevice(false);
+        setAudioError("Couldn’t save on this device. Keep this page open and try again.");
+      }
+    })();
   };
 
   return (
@@ -108,7 +169,46 @@ export const JournalFormClient: React.FC<{
           onTranscribingChangeAction={setIsTranscribing}
           onUploadingChangeAction={setIsUploading}
           onRecordingChangeAction={setIsRecording}
+          onRecordedAudioAction={addAudio}
         />
+
+        <div className="space-y-2">
+          <input
+            ref={importRef}
+            type="file"
+            accept="audio/*,.m4a,.wav,.mp3,.webm,.ogg"
+            hidden
+            onChange={(event) => {
+              const file = event.target.files?.[0];
+              event.target.value = "";
+              if (!file) return;
+              const format = /\.m4a$/i.test(file.name) ? "audio/mp4" : file.type;
+              if (!format.startsWith("audio/")) {
+                setAudioError("Choose an audio file, such as a Voice Memo.");
+                return;
+              }
+              addAudio(format === file.type ? file : new File([file], file.name, { type: format }), "auto");
+            }}
+          />
+          <Button type="button" variant="outline" disabled={savingOnDevice} onClick={() => importRef.current?.click()}>
+            Import audio to transcribe
+          </Button>
+          <p className="text-xs text-zinc-600 dark:text-zinc-400">
+            For locked-screen recording on iPhone, record in Voice Memos, save to Files, then import here.
+          </p>
+          {audio.map(({ file, transcriptionMode }, index) => (
+            <div key={index} className="flex flex-wrap items-center gap-2 text-sm">
+              <span>{file.name} · {transcriptionMode === "auto" ? "Transcribe after save" : "Audio only"}</span>
+              <Button type="button" variant="ghost" disabled={savingOnDevice} onClick={() => removeAudio(index)}>
+                Remove
+              </Button>
+            </div>
+          ))}
+          {audio.length > 0 && (
+            <p className="text-sm">Save keeps your recording on this device first. If iOS pauses it, processing resumes when you reopen Checklists online.</p>
+          )}
+          {audioError && <p role="alert" className="text-sm text-rose-600">{audioError}</p>}
+        </div>
 
         <Fieldset legend={"Ratings"}>
           {JOURNAL_RATING_FIELDS.map(({ formName, key, label }) => (
@@ -186,8 +286,8 @@ export const JournalFormClient: React.FC<{
         ))}
 
         <div className="sticky bottom-0 z-10 flex w-full max-w-prose justify-end bg-white/95 px-0 py-3 backdrop-blur dark:bg-zinc-950/95">
-          <SubmitButton type="submit" variant="primary">
-            Save
+          <SubmitButton type="submit" variant="primary" disabled={savingOnDevice}>
+            {savingOnDevice ? "Saving on device…" : "Save"}
           </SubmitButton>
         </div>
       </form>

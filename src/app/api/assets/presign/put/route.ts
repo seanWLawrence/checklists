@@ -18,12 +18,17 @@ import {
 const INVALID_FILENAME_PATTERN = /[\/\\\u0000-\u001f\u007f]/;
 
 export async function POST(request: NextRequest) {
-  const response = await EitherAsync(async ({ fromPromise, liftEither }) => {
+  const response = await EitherAsync(async ({ fromPromise, liftEither, throwE }) => {
     await liftEither(verifySameOriginRequest(request));
 
-    await fromPromise(
+    const user = await fromPromise(
       validateUserLoggedIn({ variant: "server-action", request }),
     );
+
+    const expected = request.headers.get("x-checklists-expected-account");
+    if (expected !== null && expected !== encodeURIComponent(user.username)) {
+      return throwE("Switch back to the account that saved the recording.");
+    }
 
     const body = await fromPromise(
       EitherAsync(async ({ liftEither, throwE }) => {

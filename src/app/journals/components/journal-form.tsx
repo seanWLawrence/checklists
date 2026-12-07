@@ -4,12 +4,14 @@ import { EitherAsync } from "purify-ts/EitherAsync";
 import { getPresignedGetObjectUrl } from "@/lib/aws/s3/get-presigned-get-object-url";
 import { Journal } from "../journal.types";
 import { getJournalAssetResponseContentType } from "../lib/get-journal-asset-response-content-type.lib";
+import { validateUserLoggedIn } from "@/lib/auth/validate-user-logged-in";
 import { JournalFormClient } from "./journal-form.client";
 
 export const JournalForm: React.FC<{
   journal?: Journal;
 }> = async ({ journal }) => {
   const response = await EitherAsync(async ({ fromPromise }) => {
+    const user = await fromPromise(validateUserLoggedIn({}));
     const sortedAssets = await fromPromise(
       EitherAsync.all(
         [...(journal?.entry.assets || [])]
@@ -31,7 +33,7 @@ export const JournalForm: React.FC<{
       ),
     );
 
-    return <JournalFormClient journal={journal} sortedAssets={sortedAssets} />;
+    return <JournalFormClient journal={journal} sortedAssets={sortedAssets} username={user.username} />;
   }).mapLeft((error) => {
     return (
       <main>

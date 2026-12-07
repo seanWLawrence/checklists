@@ -15,6 +15,7 @@ export const getAssetVariant = (file: File): AssetVariant | null => {
 
 export const uploadAsset = (
   file: File,
+  options?: { expectedUsername?: string },
 ): EitherAsync<unknown, { filename: string; assetVariant: AssetVariant }> => {
   return EitherAsync(async ({ liftEither, throwE, fromPromise }) => {
     const assetVariant = getAssetVariant(file);
@@ -33,7 +34,10 @@ export const uploadAsset = (
 
     const presignResponse = await fetch("/api/assets/presign/put", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: {
+        "Content-Type": "application/json",
+        ...(options?.expectedUsername ? { "x-checklists-expected-account": encodeURIComponent(options.expectedUsername) } : {}),
+      },
       body,
     });
 

@@ -26,10 +26,12 @@ export const runTranscription = async ({
   filename,
   discardSourceAfterTranscription = false,
   fetchFn = fetch,
+  expectedUsername,
 }: {
   filename: string;
   discardSourceAfterTranscription?: boolean;
   fetchFn?: typeof fetch;
+  expectedUsername?: string;
 }) => {
   return EitherAsync(async ({ liftEither, throwE }) => {
     const response = await fetchFn(
@@ -38,6 +40,7 @@ export const runTranscription = async ({
       }`,
       {
         method: "POST",
+        ...(expectedUsername ? { headers: { "x-checklists-expected-account": encodeURIComponent(expectedUsername) } } : {}),
       },
     );
 

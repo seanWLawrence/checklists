@@ -21,6 +21,7 @@ export const JournalFormAssetsAndContent: React.FC<{
   contentPlaceholder?: string;
   onTranscribingChangeAction?: (isTranscribing: boolean) => void;
   onUploadingChangeAction?: (isUploading: boolean) => void;
+  onRecordedAudioAction?: (file: File, mode: "auto" | "skip") => void;
   onRecordingChangeAction?: (isRecording: boolean) => void;
 }> = ({
   initialContent,
@@ -33,6 +34,7 @@ export const JournalFormAssetsAndContent: React.FC<{
   onTranscribingChangeAction,
   onUploadingChangeAction,
   onRecordingChangeAction,
+  onRecordedAudioAction,
 }) => {
   const [content, setContent] = useState(initialContent);
   const [transcriptionRaw, setTranscriptionRaw] = useState(
@@ -117,6 +119,7 @@ export const JournalFormAssetsAndContent: React.FC<{
           onTranscribeChangeAction={onTranscribeChange}
           onTranscribingChangeAction={onTranscribingChangeAction}
           onUploadingChangeAction={onUploadingChangeAction}
+          onRecordedAudioAction={onRecordedAudioAction}
           onRecordingChangeAction={onRecordingChangeAction}
         />
       </Fieldset>

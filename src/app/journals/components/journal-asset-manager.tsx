@@ -19,6 +19,7 @@ export const JournalAssetManager: React.FC<{
   ) => void;
   onTranscribingChangeAction?: (isTranscribing: boolean) => void;
   onUploadingChangeAction?: (isUploading: boolean) => void;
+  onRecordedAudioAction?: (file: File, mode: "auto" | "skip") => void;
   onRecordingChangeAction?: (isRecording: boolean) => void;
 }> = ({
   name,
@@ -27,6 +28,7 @@ export const JournalAssetManager: React.FC<{
   onTranscribingChangeAction,
   onUploadingChangeAction,
   onRecordingChangeAction,
+  onRecordedAudioAction,
 }) => {
   return (
     <AssetManager
@@ -46,6 +48,7 @@ export const JournalAssetManager: React.FC<{
       multiple={true}
       onTranscribingChangeAction={onTranscribingChangeAction}
       onUploadingChangeAction={onUploadingChangeAction}
+      onRecordedAudioAction={onRecordedAudioAction}
       onRecordingChangeAction={onRecordingChangeAction}
     />
   );
