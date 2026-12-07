@@ -10,6 +10,7 @@ import { JournalAssetsLink } from "./journal-assets-link";
 import { TodayJournalLink } from "./today-journal-link";
 import { isAdminUsername } from "@/lib/auth/is-admin-username";
 import { JournalAudioOutboxPreview } from "@/app/journals/components/journal-audio-outbox.client";
+import { MobileNavigation } from "./mobile-navigation";
 import { ThemeToggleButton } from "./theme-toggle-button.client";
 
 const TopNavigation: React.FC<{ getUserFn?: typeof getUser }> = async ({
@@ -23,13 +24,14 @@ const TopNavigation: React.FC<{ getUserFn?: typeof getUser }> = async ({
   return (
     <>
       <nav className="py-2 px-5 flex space-x-1 items-center w-full">
-        <Link href="/" className="font-bold text-inherit">
-          App
+        <Link href="/" aria-label="Home" className="font-bold text-inherit">
+          SL
         </Link>
 
         {userMaybe.isJust() && (
           <MenuButton
             aria-label="App navigation"
+            className="hidden md:inline-flex"
             menu={
               <div
                 className="flex flex-col space-y-2"
@@ -121,6 +123,17 @@ const TopNavigation: React.FC<{ getUserFn?: typeof getUser }> = async ({
           ></MenuButton>
         )}
       </nav>
+      {userMaybe.isJust() && (
+        <MobileNavigation canAccessAdmin={canAccessAdmin}>
+          <div className="flex min-h-11 items-center justify-between gap-3 px-3">
+            <span className="text-sm">Appearance</span>
+            <ThemeToggleButton />
+          </div>
+          <form action={logoutAction} className="px-3">
+            <SubmitButton variant="ghost" className="h-11">Sign out</SubmitButton>
+          </form>
+        </MobileNavigation>
+      )}
       {userMaybe.map<React.ReactNode>((user) => <JournalAudioOutboxPreview key={user.username} username={user.username} />).orDefault(null)}
     </>
   );

@@ -65,6 +65,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
+  viewportFit: "cover",
   maximumScale: 1,
   themeColor: [
     { media: "(prefers-color-scheme: light)", color: "#FFFFFF" },
@@ -104,7 +105,7 @@ export default async function RootLayout({
             <RuntimeErrorMonitor />
             <AuthRefreshInterval />
             <TopNavigation />
-            <div className="p-5">{children}</div>
+            <div className="app-content p-5">{children}</div>
           </SerwistProvider>
         ) : (
           <>
@@ -112,7 +113,7 @@ export default async function RootLayout({
             <RuntimeErrorMonitor />
             <AuthRefreshInterval />
             <TopNavigation />
-            <div className="p-5">{children}</div>
+            <div className="app-content p-5">{children}</div>
           </>
         )}
       </body>

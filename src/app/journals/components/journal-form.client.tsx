@@ -133,16 +133,6 @@ export const JournalFormClient: React.FC<{
         className="space-y-2"
         onSubmit={onSubmit}
       >
-        <Fieldset legend={"Main"}>
-          <Label label="Date" className="max-w-min">
-            <JournalDateInput
-              name="createdAtLocal"
-              required
-              defaultValue={journal?.createdAtLocal}
-            />
-          </Label>
-        </Fieldset>
-
         {journal && (
           <input
             name="metadata"
@@ -177,58 +167,71 @@ export const JournalFormClient: React.FC<{
           onUploadingChangeAction={setIsUploading}
           onRecordingChangeAction={setIsRecording}
           onRecordedAudioAction={previewEnabled ? addAudio : undefined}
+          recordingExtras={
+            <div className="space-y-2 border-t border-border pt-3">
+              <label className="flex items-center gap-2 text-sm">
+                <Switch
+                  checked={previewEnabled}
+                  disabled={isRecording || isUploading || isTranscribing || audio.length > 0 || savingOnDevice}
+                  onCheckedChange={(enabled) => {
+                    if (!setJournalAudioPreview(username, enabled)) setAudioError("Audio preview isn’t available on this device.");
+                    else setAudioError("");
+                  }}
+                />
+                Try faster audio saves on this device
+              </label>
+              {(previewEnabled || audio.length > 0) && (
+                <div className="space-y-2">
+                  <input
+                    ref={importRef}
+                    type="file"
+                    accept="audio/*,.m4a,.wav,.mp3,.webm,.ogg"
+                    hidden
+                    onChange={(event) => {
+                      const file = event.target.files?.[0];
+                      event.target.value = "";
+                      if (!file) return;
+                      const format = /\.m4a$/i.test(file.name) ? "audio/mp4" : file.type;
+                      if (!format.startsWith("audio/")) {
+                        setAudioError("Choose an audio file, such as a Voice Memo.");
+                        return;
+                      }
+                      addAudio(format === file.type ? file : new File([file], file.name, { type: format }), "auto");
+                    }}
+                  />
+                  <Button type="button" variant="outline" disabled={savingOnDevice} onClick={() => importRef.current?.click()}>
+                    Import audio to transcribe
+                  </Button>
+                  <p className="text-xs text-zinc-600 dark:text-zinc-400">
+                    For locked-screen recording on iPhone, record in Voice Memos, save to Files, then import here.
+                  </p>
+                  {audio.map(({ file, transcriptionMode }, index) => (
+                    <div key={index} className="flex flex-wrap items-center gap-2 text-sm">
+                      <span>{file.name} · {transcriptionMode === "auto" ? "Transcribe after save" : "Audio only"}</span>
+                      <Button type="button" variant="ghost" disabled={savingOnDevice} onClick={() => removeAudio(index)}>
+                        Remove
+                      </Button>
+                    </div>
+                  ))}
+                  {audio.length > 0 && (
+                    <p className="text-sm">Save keeps your recording on this device first. If iOS pauses it, processing resumes when you reopen Checklists online.</p>
+                )}
+              </div>
+              )}
+              {audioError && <p role="alert" className="text-sm text-rose-600">{audioError}</p>}
+            </div>
+          }
         />
 
-        <label className="flex items-center gap-2 text-sm">
-          <Switch
-            checked={previewEnabled}
-            disabled={isRecording || isUploading || isTranscribing || audio.length > 0 || savingOnDevice}
-            onCheckedChange={(enabled) => {
-              if (!setJournalAudioPreview(username, enabled)) setAudioError("Audio preview isn’t available on this device.");
-              else setAudioError("");
-            }}
-          />
-          Try faster audio saves on this device
-        </label>
-        {(previewEnabled || audio.length > 0) && (
-        <div className="space-y-2">
-          <input
-            ref={importRef}
-            type="file"
-            accept="audio/*,.m4a,.wav,.mp3,.webm,.ogg"
-            hidden
-            onChange={(event) => {
-              const file = event.target.files?.[0];
-              event.target.value = "";
-              if (!file) return;
-              const format = /\.m4a$/i.test(file.name) ? "audio/mp4" : file.type;
-              if (!format.startsWith("audio/")) {
-                setAudioError("Choose an audio file, such as a Voice Memo.");
-                return;
-              }
-              addAudio(format === file.type ? file : new File([file], file.name, { type: format }), "auto");
-            }}
-          />
-          <Button type="button" variant="outline" disabled={savingOnDevice} onClick={() => importRef.current?.click()}>
-            Import audio to transcribe
-          </Button>
-          <p className="text-xs text-zinc-600 dark:text-zinc-400">
-            For locked-screen recording on iPhone, record in Voice Memos, save to Files, then import here.
-          </p>
-          {audio.map(({ file, transcriptionMode }, index) => (
-            <div key={index} className="flex flex-wrap items-center gap-2 text-sm">
-              <span>{file.name} · {transcriptionMode === "auto" ? "Transcribe after save" : "Audio only"}</span>
-              <Button type="button" variant="ghost" disabled={savingOnDevice} onClick={() => removeAudio(index)}>
-                Remove
-              </Button>
-            </div>
-          ))}
-          {audio.length > 0 && (
-            <p className="text-sm">Save keeps your recording on this device first. If iOS pauses it, processing resumes when you reopen Checklists online.</p>
-          )}
-        </div>
-        )}
-        {audioError && <p role="alert" className="text-sm text-rose-600">{audioError}</p>}
+        <Fieldset legend="Date">
+          <Label label="Journal date" className="max-w-min">
+            <JournalDateInput
+              name="createdAtLocal"
+              required
+              defaultValue={journal?.createdAtLocal}
+            />
+          </Label>
+        </Fieldset>
 
         <Fieldset legend={"Ratings"}>
           {JOURNAL_RATING_FIELDS.map(({ formName, key, label }) => (
@@ -305,8 +308,8 @@ export const JournalFormClient: React.FC<{
           </Fieldset>
         ))}
 
-        <div className="sticky bottom-0 z-10 flex w-full max-w-prose justify-end bg-white/95 px-0 py-3 backdrop-blur dark:bg-zinc-950/95">
-          <SubmitButton type="submit" variant="primary" disabled={savingOnDevice}>
+        <div className="sticky bottom-[var(--mobile-nav-clearance)] z-10 flex w-full max-w-prose justify-end border-t border-border bg-background/95 py-2 backdrop-blur">
+          <SubmitButton type="submit" variant="primary" className="h-11 min-w-24" disabled={savingOnDevice}>
             {savingOnDevice ? "Saving on device…" : "Save"}
           </SubmitButton>
         </div>

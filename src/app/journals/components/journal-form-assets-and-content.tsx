@@ -20,6 +20,7 @@ export const JournalFormAssetsAndContent: React.FC<{
   transcriptionRawName?: string;
   assetsName?: string;
   contentPlaceholder?: string;
+  recordingExtras?: React.ReactNode;
   onTranscribingChangeAction?: (isTranscribing: boolean) => void;
   onUploadingChangeAction?: (isUploading: boolean) => void;
   onRecordedAudioAction?: (file: File, mode: "auto" | "skip") => void;
@@ -32,6 +33,7 @@ export const JournalFormAssetsAndContent: React.FC<{
   transcriptionRawName = "transcriptionRaw",
   assetsName = "assets",
   contentPlaceholder,
+  recordingExtras,
   onTranscribingChangeAction,
   onUploadingChangeAction,
   onRecordingChangeAction,
@@ -75,6 +77,19 @@ export const JournalFormAssetsAndContent: React.FC<{
 
   return (
     <>
+      <Fieldset legend="Voice & attachments" className="max-w-prose w-full">
+        <JournalAssetManager
+          name={assetsName}
+          initialUploadedAssets={initialAssets}
+          onTranscribeChangeAction={onTranscribeChange}
+          onTranscribingChangeAction={onTranscribingChangeAction}
+          onUploadingChangeAction={onUploadingChangeAction}
+          onRecordedAudioAction={onRecordedAudioAction}
+          onRecordingChangeAction={onRecordingChangeAction}
+        />
+        {recordingExtras}
+      </Fieldset>
+
       <Fieldset
         legend={
           <div className="flex items-center gap-2">
@@ -112,17 +127,6 @@ export const JournalFormAssetsAndContent: React.FC<{
         />
       </Fieldset>
 
-      <Fieldset legend="Assets" className="max-w-prose w-full">
-        <JournalAssetManager
-          name={assetsName}
-          initialUploadedAssets={initialAssets}
-          onTranscribeChangeAction={onTranscribeChange}
-          onTranscribingChangeAction={onTranscribingChangeAction}
-          onUploadingChangeAction={onUploadingChangeAction}
-          onRecordedAudioAction={onRecordedAudioAction}
-          onRecordingChangeAction={onRecordingChangeAction}
-        />
-      </Fieldset>
     </>
   );
 };

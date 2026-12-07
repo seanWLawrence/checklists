@@ -118,3 +118,32 @@
     border-color: var(--color-gray-200, currentcolor);
   }
 }
+
+
+/* Keep the active accent and safe-area clearance consistent across the mobile shell. */
+:root {
+  --mobile-accent-bg: oklch(0.95 0.035 170);
+  --mobile-accent-fg: oklch(0.34 0.075 170);
+  --mobile-nav-clearance: 0px;
+}
+
+.dark {
+  --mobile-accent-bg: oklch(0.25 0.045 170);
+  --mobile-accent-fg: oklch(0.85 0.09 170);
+}
+
+body {
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
+  padding-left: env(safe-area-inset-left, 0px);
+}
+
+@media (width < 48rem) {
+  body:has([data-mobile-navigation]) {
+    --mobile-nav-clearance: calc(3.5rem + 1px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .app-content {
+    padding-bottom: calc(1.25rem + var(--mobile-nav-clearance));
+  }
+}

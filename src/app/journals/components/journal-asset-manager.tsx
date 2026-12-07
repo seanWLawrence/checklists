@@ -45,6 +45,7 @@ export const JournalAssetManager: React.FC<{
       }
       shouldEnableTranscription={true}
       shouldShowRecorder={true}
+      recorderFirst
       multiple={true}
       onTranscribingChangeAction={onTranscribingChangeAction}
       onUploadingChangeAction={onUploadingChangeAction}

@@ -87,6 +87,7 @@ export const AssetManager: React.FC<{
   onRecordedAudioAction?: (file: File, transcriptionMode: "auto" | "skip") => void;
   shouldEnableTranscription?: boolean;
   shouldShowRecorder?: boolean;
+  recorderFirst?: boolean;
   shouldShowCaptionField?: boolean;
   shouldHideAddFilesWhenHasAssets?: boolean;
   shouldShowRecorderTranscribeOption?: boolean;
@@ -102,6 +103,7 @@ export const AssetManager: React.FC<{
   onRecordedAudioAction,
   shouldEnableTranscription = Boolean(onTranscribeChangeAction),
   shouldShowRecorder = true,
+  recorderFirst = false,
   shouldShowCaptionField = true,
   shouldHideAddFilesWhenHasAssets = false,
   shouldShowRecorderTranscribeOption = true,
@@ -452,8 +454,18 @@ export const AssetManager: React.FC<{
   const shouldShowAddFilesButton =
     !shouldHideAddFilesWhenHasAssets || uploadedAssets.length === 0;
 
+  const recorder = shouldShowRecorderControl && (
+    <AudioRecorderInput
+      onChangeAction={onRecordAudioFinished}
+      shouldShowTranscribeOption={shouldShowRecorderTranscribeOption}
+      onRecordingChangeAction={onRecordingChangeAction}
+      prominent={recorderFirst}
+    />
+  );
+
   return (
     <div className="space-y-4">
+      {recorderFirst && recorder}
       <input
         ref={inputRef}
         type="file"
@@ -551,13 +563,7 @@ export const AssetManager: React.FC<{
 
       <div className="space-y-2">
         <div className="flex items-center justify-end gap-2">
-          {shouldShowRecorderControl && (
-            <AudioRecorderInput
-              onChangeAction={onRecordAudioFinished}
-              shouldShowTranscribeOption={shouldShowRecorderTranscribeOption}
-              onRecordingChangeAction={onRecordingChangeAction}
-            />
-          )}
+          {!recorderFirst && recorder}
 
           {shouldShowAddFilesButton && (
             <Button type="button" variant="outline" onClick={onAddFilesClick}>

@@ -2,6 +2,8 @@ import { EitherAsync } from "purify-ts/EitherAsync";
 import { redirect } from "next/navigation";
 
 import { Heading } from "@/components/heading";
+import { JournalAnalyticsLink } from "@/components/journal-analytics-link";
+import { JournalAssetsLink } from "@/components/journal-assets-link";
 import { CreatedAtLocal } from "./journal.types";
 import { SubmitButton } from "@/components/submit-button";
 import { LinkButton } from "@/components/link-button";
@@ -12,6 +14,7 @@ import { getCreatedAtLocalsForYear } from "./model/get-created-at-locals-for-yea
 import { Label } from "@/components/label";
 import { Input } from "@/components/input";
 import { JournalsYearRedirect } from "./components/journals-year-redirect";
+import { TodayJournalCard } from "./components/today-journal-card";
 import { JournalSearchResults } from "./components/journal-search-results";
 import { searchJournalsSemantic } from "./lib/search-journals-semantic.lib";
 import Link from "next/link";
@@ -63,6 +66,13 @@ const Journals: React.FC<{
           >
             Create
           </Link>
+        </div>
+
+        {!q && <TodayJournalCard />}
+
+        <div className="flex flex-wrap gap-2 md:hidden">
+          <JournalAnalyticsLink className="h-11" />
+          <JournalAssetsLink className="h-11" />
         </div>
 
         <form

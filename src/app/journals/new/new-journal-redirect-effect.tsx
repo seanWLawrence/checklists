@@ -8,9 +8,9 @@ import { Maybe } from "purify-ts/Maybe";
 
 export const NewJournalRedirectEffect: React.FC = () => {
   const router = useRouter();
-  const todayLocal = CreatedAtLocal.decode(new Date());
 
   useEffect(() => {
+    const todayLocal = CreatedAtLocal.decode(new Date());
     let isMounted = false;
 
     if (todayLocal.isRight()) {
@@ -24,13 +24,13 @@ export const NewJournalRedirectEffect: React.FC = () => {
             router.replace(`/journals/${todayLocal.extract()}/edit`);
           });
         }
-      });
+      }).catch(() => { /* Leave the manual new journal form available. */ });
     }
 
     return () => {
       isMounted = false;
     };
-  }, [router, todayLocal]);
+  }, [router]);
 
   return null;
 };
