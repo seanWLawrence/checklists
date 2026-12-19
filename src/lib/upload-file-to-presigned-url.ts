@@ -9,16 +9,19 @@ export const uploadFileToPresignedUrl = ({
   file,
   uploadUrl,
   fetchFn = fetch,
+  signal,
 }: {
   file: File;
   uploadUrl: string;
   fetchFn?: FetchFn;
+  signal?: AbortSignal;
 }): EitherAsync<unknown, void> =>
   EitherAsync(async ({ throwE }) => {
     const response = await fetchFn(uploadUrl, {
       method: "PUT",
       headers: file.type ? { "Content-Type": file.type } : undefined,
       body: file,
+      ...(signal ? { signal } : {}),
     });
 
     if (!response.ok) {

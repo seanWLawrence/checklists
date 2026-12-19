@@ -32,7 +32,7 @@ const makeForm = () => compileQueuedJournal({
   audio: [{
     file: new File(["sample"], "memo.m4a", { type: "audio/mp4" }),
     transcriptionMode: "auto",
-    asset: { filename: "recording.m4a", caption: "memo.m4a", variant: "audio", fileSizeBytes: 6 },
+    asset: { filename: "recording.m4a", caption: "memo.m4a", variant: "audio", fileSizeBytes: 6, transcriptionMetadata: undefined },
     transcript: { raw: "Spoken words", structured: "## Highlights\n\nSpoken note" },
   }],
 });

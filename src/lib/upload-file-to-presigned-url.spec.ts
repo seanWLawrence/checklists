@@ -21,6 +21,18 @@ describe("uploadFileToPresignedUrl", () => {
     });
   });
 
+  it("passes the cancellation signal to the file transfer", async () => {
+    const controller = new AbortController();
+    const fetchFn = vi.fn().mockResolvedValue(new Response(null, { status: 200 }));
+    await uploadFileToPresignedUrl({
+      file,
+      uploadUrl: "https://s3.example.com/upload",
+      fetchFn,
+      signal: controller.signal,
+    }).run();
+    expect(fetchFn).toHaveBeenCalledWith(expect.any(String), expect.objectContaining({ signal: controller.signal }));
+  });
+
   it("returns the upload response error", async () => {
     const result = await uploadFileToPresignedUrl({
       file,

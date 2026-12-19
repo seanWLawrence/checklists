@@ -15,7 +15,7 @@ export const getAssetVariant = (file: File): AssetVariant | null => {
 
 export const uploadAsset = (
   file: File,
-  options?: { expectedUsername?: string },
+  options?: { expectedUsername?: string; signal?: AbortSignal },
 ): EitherAsync<unknown, { filename: string; assetVariant: AssetVariant }> => {
   return EitherAsync(async ({ liftEither, throwE, fromPromise }) => {
     const assetVariant = getAssetVariant(file);
@@ -39,6 +39,7 @@ export const uploadAsset = (
         ...(options?.expectedUsername ? { "x-checklists-expected-account": encodeURIComponent(options.expectedUsername) } : {}),
       },
       body,
+      signal: options?.signal,
     });
 
     if (!presignResponse.ok) {
@@ -52,7 +53,7 @@ export const uploadAsset = (
       AssetsPresignPutObjectResponse.decode(await presignResponse.json()),
     );
 
-    await fromPromise(uploadFileToPresignedUrl({ file, uploadUrl }));
+    await fromPromise(uploadFileToPresignedUrl({ file, uploadUrl, signal: options?.signal }));
 
     return { filename, assetVariant };
   });

@@ -11,6 +11,7 @@ import { advanceQueuedJournal, type QueuedJournal } from "../lib/journal-audio-o
 import { getQueuedJournals, putQueuedJournal, removeQueuedJournal, subscribeToQueuedJournals, updateFailedQueuedJournal } from "../lib/journal-audio-storage";
 
 const SAVED_NOTICE_MS = 6_000;
+const UPLOAD_TIMEOUT_MS = 180_000;
 
 const errorMessages = {
   conflict: "This journal changed before the recording finished. Download the audio and add it to the current entry.",
@@ -36,7 +37,9 @@ export function JournalAudioOutboxPreview({ username }: { username: string }) {
 function JournalAudioOutbox({ username }: { username: string }) {
   const router = useRouter();
   const busy = useRef(false);
-  const refreshRequested = useRef(false);
+  const refreshRequested = useRef<"auto" | "manual" | undefined>(undefined);
+  const resume = useRef<() => void>(() => {});
+  const [uploadingId, setUploadingId] = useState<string>();
   const [drafts, setDrafts] = useState<QueuedJournal[]>([]);
   const [savedNotice, setSavedNotice] = useState(0);
   const [storageError, setStorageError] = useState(false);
@@ -70,10 +73,10 @@ function JournalAudioOutbox({ username }: { username: string }) {
     if (!("indexedDB" in window)) return;
     let active = true;
 
-    async function run() {
+    async function run(trigger: "auto" | "manual" = "auto") {
       if (!active || document.visibilityState !== "visible") return;
       if (busy.current) {
-        refreshRequested.current = true;
+        if (refreshRequested.current !== "manual") refreshRequested.current = trigger;
         return;
       }
       busy.current = true;
@@ -83,22 +86,37 @@ function JournalAudioOutbox({ username }: { username: string }) {
         const waiting = await getQueuedJournals(username);
         setDrafts(waiting);
         for (const draft of waiting) {
-          if (!active || !navigator.onLine || document.visibilityState !== "visible") break;
+          // The browser's connectivity hint can lag after an iOS network change.
+          if (!active || document.visibilityState !== "visible" || (trigger === "auto" && !navigator.onLine)) break;
           if (draft.error) continue;
 
           const completed = await advanceQueuedJournal({
             draft,
             put: putQueuedJournal,
             async upload({ file }) {
-              const result = await uploadAsset(file, { expectedUsername: username }).run();
-              if (result.isLeft()) throw new Error("Couldn't upload. Your audio is still on this device.");
-              return {
-                filename: result.unsafeCoerce().filename,
-                caption: file.name,
-                variant: "audio",
-                fileSizeBytes: file.size,
-                transcriptionMetadata: undefined,
-              };
+              if (active) setUploadingId(draft.id);
+              const controller = new AbortController();
+              const timeout = window.setTimeout(() => controller.abort(), UPLOAD_TIMEOUT_MS);
+              try {
+                const result = await uploadAsset(file, {
+                  expectedUsername: username,
+                  signal: controller.signal,
+                }).run();
+                if (controller.signal.aborted) {
+                  throw new Error("Upload timed out. Your audio is still on this device. Try again on a stable connection.");
+                }
+                if (result.isLeft()) throw new Error("Couldn't upload. Your audio is still on this device.");
+                return {
+                  filename: result.unsafeCoerce().filename,
+                  caption: file.name,
+                  variant: "audio",
+                  fileSizeBytes: file.size,
+                  transcriptionMetadata: undefined,
+                };
+              } finally {
+                window.clearTimeout(timeout);
+                if (active) setUploadingId(undefined);
+              }
             },
             async transcribe(asset) {
               const result = await runTranscription({ filename: asset.filename, expectedUsername: username });
@@ -131,22 +149,25 @@ function JournalAudioOutbox({ username }: { username: string }) {
         if (active) setStorageError(true);
       } finally {
         busy.current = false;
-        if (refreshRequested.current) {
-          refreshRequested.current = false;
-          void run();
-        }
+        const next = refreshRequested.current;
+        refreshRequested.current = undefined;
+        if (next) void run(next);
       }
     }
 
     const handle = () => { void run(); };
+    resume.current = () => { void run("manual"); };
     const unsubscribe = subscribeToQueuedJournals(handle);
+    window.addEventListener("focus", handle);
     window.addEventListener("online", handle);
     window.addEventListener("pageshow", handle);
     document.addEventListener("visibilitychange", handle);
     handle();
     return () => {
       active = false;
+      resume.current = () => {};
       unsubscribe();
+      window.removeEventListener("focus", handle);
       window.removeEventListener("online", handle);
       window.removeEventListener("pageshow", handle);
       document.removeEventListener("visibilitychange", handle);
@@ -164,7 +185,10 @@ function JournalAudioOutbox({ username }: { username: string }) {
         const date = draft.fields.find(([key]) => key === "createdAtLocal")?.[1];
         const allUploaded = draft.audio.every(({ asset }) => !!asset);
         const readyToSave = draft.audio.every(({ transcriptionMode, transcript }) => transcriptionMode === "skip" || !!transcript);
-        const waitingMessage = !allUploaded
+        const uploading = uploadingId === draft.id;
+        const waitingMessage = uploading
+          ? "Uploading audio. Keep Checklists open until the upload finishes."
+          : !allUploaded
           ? "Audio saved on this device. Upload resumes when Checklists is open and online."
           : readyToSave
             ? "Audio uploaded. Finishing the journal save when Checklists is open and online."
@@ -194,6 +218,11 @@ function JournalAudioOutbox({ username }: { username: string }) {
                     Discard failed upload
                   </Button>
                 </>
+              )}
+              {!draft.error && !uploading && (
+                <Button type="button" variant="outline" onClick={() => resume.current()}>
+                  Resume {allUploaded ? "save" : "upload"}
+                </Button>
               )}
               {draft.audio.map(({file}, index) => (
                 <Button key={index} type="button" variant="ghost" onClick={() => download(file)}>

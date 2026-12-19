@@ -2,8 +2,10 @@
 
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { Left } from "purify-ts/Either";
+import { uploadAsset } from "@/lib/upload-asset";
 import { advanceQueuedJournal, type QueuedJournal } from "../lib/journal-audio-outbox";
-import { getQueuedJournals, updateFailedQueuedJournal } from "../lib/journal-audio-storage";
+import { getQueuedJournals, putQueuedJournal, updateFailedQueuedJournal } from "../lib/journal-audio-storage";
 import { JournalAudioOutboxPreview } from "./journal-audio-outbox.client";
 
 vi.mock("next/navigation", () => ({ useRouter: () => router }));
@@ -92,4 +94,37 @@ it("dismisses only the save confirmation after six seconds", async () => {
   await act(async () => { await vi.advanceTimersByTimeAsync(1); });
   expect(screen.queryByText("Journal recording saved.")).toBeNull();
   expect(screen.getByRole("button", { name: "Discard failed upload" })).toBeTruthy();
+});
+
+it("lets a queued recording resume even when the browser has not reported connectivity", async () => {
+  vi.mocked(advanceQueuedJournal).mockResolvedValueOnce(false);
+  render(<JournalAudioOutboxPreview username="user" />);
+  const resume = await screen.findByRole("button", { name: "Resume upload" });
+  expect(advanceQueuedJournal).not.toHaveBeenCalled();
+  fireEvent.click(resume);
+  await waitFor(() => expect(advanceQueuedJournal).toHaveBeenCalledWith(expect.objectContaining({ draft: pending })));
+});
+
+it("aborts a stalled upload and preserves the original audio with a retry", async () => {
+  const actual = await vi.importActual<typeof import("../lib/journal-audio-outbox")>("../lib/journal-audio-outbox");
+  vi.useFakeTimers();
+  vi.spyOn(navigator, "onLine", "get").mockReturnValue(true);
+  vi.mocked(advanceQueuedJournal).mockImplementationOnce(actual.advanceQueuedJournal);
+  vi.mocked(getQueuedJournals).mockResolvedValue([pending]);
+  vi.mocked(putQueuedJournal).mockImplementationOnce(async (draft) => {
+    vi.mocked(getQueuedJournals).mockResolvedValue([draft]);
+  });
+  vi.mocked(uploadAsset).mockImplementationOnce((_file, options) => ({
+    run: () => new Promise((resolve) => {
+      options?.signal?.addEventListener("abort", () => resolve(Left("aborted")), { once: true });
+    }),
+  }) as ReturnType<typeof uploadAsset>);
+
+  await act(async () => { render(<JournalAudioOutboxPreview username="user" />); });
+  expect(screen.getByText(/Uploading audio/)).toBeTruthy();
+  await act(async () => { await vi.advanceTimersByTimeAsync(180_000); });
+  expect(screen.getByText(/Upload timed out/)).toBeTruthy();
+  expect(screen.getByRole("button", { name: "Retry" })).toBeTruthy();
+  expect(screen.getByRole("button", { name: "Download audio" })).toBeTruthy();
+  expect(putQueuedJournal).toHaveBeenCalledWith(expect.objectContaining({ audio: pending.audio }));
 });
