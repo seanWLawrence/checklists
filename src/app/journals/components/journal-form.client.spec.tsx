@@ -1,0 +1,41 @@
+// @vitest-environment jsdom
+
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { afterEach, expect, it, vi } from "vitest";
+import { createJournalAction } from "../actions/create-journal.action";
+import { JournalFormClient } from "./journal-form.client";
+
+const router = vi.hoisted(() => ({ push: vi.fn() }));
+vi.mock("next/navigation", () => ({ useRouter: () => router }));
+vi.mock("../actions/create-journal.action", () => ({ createJournalAction: vi.fn() }));
+vi.mock("../actions/update-journal.action", () => ({ updateJournalAction: vi.fn() }));
+vi.mock("../[createdAtLocal]/edit/delete-journal-form", () => ({ DeleteJournalForm: () => null }));
+vi.mock("./journal-form-assets-and-content", () => ({
+  JournalFormAssetsAndContent: () => <textarea aria-label="Journal text" name="content" />,
+}));
+
+afterEach(() => {
+  cleanup();
+  vi.resetAllMocks();
+});
+
+it("preserves unsaved text and avoids a GET form submission if a save conflicts", async () => {
+  vi.mocked(createJournalAction).mockResolvedValue("conflict");
+  render(<JournalFormClient username="example" sortedAssets={[]} />);
+  const textArea = screen.getByRole<HTMLTextAreaElement>("textbox", { name: "Journal text" });
+  expect(textArea.form?.method).toBe("post");
+  fireEvent.change(textArea, { target: { value: "Keep my edits" } });
+  fireEvent.submit(textArea.form!);
+  await screen.findByRole("alert");
+  expect(textArea.value).toBe("Keep my edits");
+  expect(vi.mocked(createJournalAction).mock.calls[0]?.[0].get("content")).toBe("Keep my edits");
+  expect(router.push).not.toHaveBeenCalled();
+});
+
+it("navigates to the saved journal on success", async () => {
+  vi.mocked(createJournalAction).mockResolvedValue({ date: "2026-12-20" });
+  render(<JournalFormClient username="example" sortedAssets={[]} />);
+  const textArea = screen.getByRole<HTMLTextAreaElement>("textbox", { name: "Journal text" });
+  fireEvent.submit(textArea.form!);
+  await waitFor(() => expect(router.push).toHaveBeenCalledWith("/journals/2026-12-20"));
+});

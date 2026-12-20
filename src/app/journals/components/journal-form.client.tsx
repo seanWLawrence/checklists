@@ -86,10 +86,18 @@ export const JournalFormClient: React.FC<{
       const form = new FormData(event.currentTarget);
       setSaveError("");
       startSavingToServer(async () => {
-        const result = await (journal ? updateJournalAction(form) : createJournalAction(form));
-        setSaveError(result === "conflict"
-          ? "A journal already exists for that date or changed while this form was open. Copy your edits before reopening the journal."
-          : "Couldn’t save the journal. Your edits are still here.");
+        try {
+          const result = await (journal ? updateJournalAction(form) : createJournalAction(form));
+          if (typeof result === "object") {
+            router.push(`/journals/${result.date}`);
+            return;
+          }
+          setSaveError(result === "conflict"
+            ? "A journal already exists for that date or changed while this form was open. Copy your edits before reopening the journal."
+            : "Couldn’t save the journal. Your edits are still here.");
+        } catch {
+          setSaveError("Couldn’t confirm the save. Your edits are still here.");
+        }
       });
       return;
     }
@@ -137,6 +145,7 @@ export const JournalFormClient: React.FC<{
       </div>
 
       <form
+        method="post"
         className="space-y-2"
         onSubmit={onSubmit}
       >
@@ -318,7 +327,7 @@ export const JournalFormClient: React.FC<{
         <div className="sticky bottom-[var(--mobile-nav-clearance)] z-10 flex w-full max-w-prose justify-end border-t border-border bg-background/95 py-2 backdrop-blur">
           {saveError && <p role="alert" className="text-sm text-rose-600">{saveError}</p>}
           <SubmitButton type="submit" variant="primary" className="h-11 min-w-24" disabled={savingOnDevice || savingToServer}>
-            {savingOnDevice ? "Saving on device…" : "Save"}
+            {savingOnDevice ? "Saving on device…" : savingToServer ? "Saving…" : "Save"}
           </SubmitButton>
         </div>
       </form>

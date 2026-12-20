@@ -1,7 +1,6 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { redirect, RedirectType } from "next/navigation";
 import { EitherAsync } from "purify-ts";
 
 import { getStringFromFormData } from "@/lib/form-data/get-string-from-form-data";
@@ -22,8 +21,8 @@ import { getJournalAiAnalysis } from "../lib/get-journal-ai-analysis.lib";
 
 export const createJournalAction = async (
   formData: FormData,
-): Promise<"conflict" | "error"> => {
-  const response = await EitherAsync(async ({ fromPromise, liftEither, throwE }) => {
+): Promise<"conflict" | "error" | { date: CreatedAtLocal }> => {
+  const response = EitherAsync(async ({ fromPromise, liftEither, throwE }) => {
     const user = await fromPromise(
       validateUserLoggedIn({ variant: "server-action" }),
     );
@@ -75,10 +74,7 @@ export const createJournalAction = async (
   if (result.isRight()) {
     revalidatePath("/journals");
     await upsertJournalEmbedding({ journal: result.extract() });
-    redirect(
-      `/journals/${result.extract().createdAtLocal}`,
-      RedirectType.push,
-    );
+    return { date: result.extract().createdAtLocal };
   }
   if (result.extract() === "conflict") return "conflict";
   logger.warn("Failed to create journal");

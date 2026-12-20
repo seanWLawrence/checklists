@@ -1,7 +1,6 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { redirect, RedirectType } from "next/navigation";
 import { EitherAsync } from "purify-ts/EitherAsync";
 
 import { getJsonFromFormData } from "@/lib/form-data/get-json-from-form-data";
@@ -19,7 +18,7 @@ import { getJournalAiAnalysis } from "../lib/get-journal-ai-analysis.lib";
 
 export const updateJournalAction = async (
   formData: FormData,
-): Promise<"conflict" | "error"> => {
+): Promise<"conflict" | "error" | { date: CreatedAtLocal }> => {
   const response = await EitherAsync(async ({ fromPromise, liftEither, throwE }) => {
     const user = await fromPromise(
       validateUserLoggedIn({ variant: "server-action" }),
@@ -92,7 +91,7 @@ export const updateJournalAction = async (
 
   if (response.isRight()) {
     await upsertJournalEmbedding({ journal: response.extract() });
-    redirect(`/journals/${response.extract().createdAtLocal}`, RedirectType.push);
+    return { date: response.extract().createdAtLocal };
   }
   if (response.extract() === "conflict") return "conflict";
   logger.warn("Failed to update journal");
