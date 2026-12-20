@@ -11,9 +11,7 @@ import {
   Journal,
   JournalAsset,
 } from "../journal.types";
-import { validateDateIsUnique } from "../lib/validate-date-is-unique.lib";
-import { createItem } from "@/lib/redis/create-item";
-import { getJournalKey } from "../model/get-journal.model";
+import { writeJournal } from "../model/write-journal.model";
 import { metadata } from "@/lib/redis/metadata.factory";
 import { validateUserLoggedIn } from "@/lib/auth/validate-user-logged-in";
 import { getJsonFromFormData } from "@/lib/form-data/get-json-from-form-data";
@@ -24,8 +22,8 @@ import { getJournalAiAnalysis } from "../lib/get-journal-ai-analysis.lib";
 
 export const createJournalAction = async (
   formData: FormData,
-): Promise<void> => {
-  const response = await EitherAsync(async ({ fromPromise, liftEither }) => {
+): Promise<"conflict" | "error"> => {
+  const response = await EitherAsync(async ({ fromPromise, liftEither, throwE }) => {
     const user = await fromPromise(
       validateUserLoggedIn({ variant: "server-action" }),
     );
@@ -35,8 +33,6 @@ export const createJournalAction = async (
         CreatedAtLocal.decode,
       ),
     );
-
-    await fromPromise(validateDateIsUnique(createdAtLocal));
 
     const content = await liftEither(
       getStringFromFormData({ name: "content", formData }),
@@ -71,29 +67,20 @@ export const createJournalAction = async (
       }),
     );
 
-    return fromPromise(
-      createItem({
-        getKeyFn: (item) => getJournalKey({ createdAtLocal, user: item.user }),
-        item: journal,
-      })
-        .ifLeft((e) => {
-          logger.error(`Failed to create journal`);
-          logger.error(e);
-        })
-        .ifRight((journal) => {
-          logger.info(
-            `Successfully created journal with date '${journal.createdAtLocal}'`,
-          );
-          revalidatePath("/journals");
-        }),
-    );
+    if (!(await writeJournal({ journal }))) return throwE("conflict");
+    return journal;
   });
 
-  if (response.isRight()) {
-    await upsertJournalEmbedding({ journal: response.extract() });
+  const result = await response.run();
+  if (result.isRight()) {
+    revalidatePath("/journals");
+    await upsertJournalEmbedding({ journal: result.extract() });
     redirect(
-      `/journals/${response.extract().createdAtLocal}`,
+      `/journals/${result.extract().createdAtLocal}`,
       RedirectType.push,
     );
   }
+  if (result.extract() === "conflict") return "conflict";
+  logger.warn("Failed to create journal");
+  return "error";
 };

@@ -59,7 +59,7 @@ export async function saveQueuedJournalAction({ username, id, form }: {
     const transcriptionRaw = String(form.get("transcriptionRaw") ?? "");
     const assets = array(JournalAsset).decode(JSON.parse(String(form.get("assets")))).unsafeCoerce();
     const checkIn = getJournalCheckInFromFormData({ formData: form }).unsafeCoerce();
-    const now = new Date();
+    const now = new Date(Math.max(Date.now(), (prior?.updatedAtIso.getTime() ?? 0) + 1));
     // Metadata's decoder expects ISO strings, including for existing entries.
     const dates = prior
       ? metadataToDatabaseDto({ ...prior, updatedAtIso: now })

@@ -11,7 +11,7 @@ This API is for token-authenticated automation (for example agents).
 Use these rules exactly:
 
 1. Send `Authorization: Bearer <API_TOKEN>` on every request.
-2. Send JSON with `Content-Type: application/json`.
+2. Send JSON with `Content-Type: application/json` unless the endpoint specifies multipart.
 3. Handle auth and throttle errors:
    - `401` -> `{"error":"Unauthorized"}`
    - `403` -> `{"error":"Forbidden"}`
@@ -42,6 +42,7 @@ Use these rules exactly:
 
 ## Scopes
 
+- `journals:upload-audio`
 - `notes:create`
 - `notes:read`
 - `notes:list`
@@ -54,11 +55,30 @@ Use these rules exactly:
 
 ## Endpoint Behavior
 
-- `POST` create endpoints are not idempotent. Retrying can create duplicates.
+- `POST` note/checklist creation is not idempotent. Journal audio upload deduplicates identical bytes for the same account and date.
 - `PATCH` endpoints update `updatedAtIso` when a change is accepted.
 - `500` can occur for unexpected server-side failures; treat as retryable with backoff.
 
 ## Endpoints
+
+### Journal voice memos
+
+`POST /api/public/v1/journals/audio` requires `journals:upload-audio`. It appends one M4A memo to the journal for the supplied local date, or creates the entry if absent. It does not transcribe the audio or change the journal text, ratings, or existing attachments. The recording can be up to 4,000,000 bytes.
+
+For Apple Shortcuts:
+
+1. Create a token at `/admin/api-tokens` with only the `journals:upload-audio` scope. Keep the token private and don't share a Shortcut containing it.
+2. Add **Record Audio** (or use an M4A from Voice Memos). If needed, use **Encode Media → Audio Only** and provide the file as `Recording.m4a`.
+3. Use **Current Date** and **Format Date** with the custom local format `yyyy-MM-dd` (Gregorian calendar).
+4. In **Get Contents of URL**, use `https://app.seanwlawrence.com/api/public/v1/journals/audio`, method **POST**, and the header `Authorization: Bearer YOUR_API_TOKEN`.
+5. Set **Request Body** to **Form**. Add `date` as **Text** using the formatted date, and `audio` as **File** using the recording. Let Shortcuts set the multipart Content-Type. Keep a local copy before uploading if the recording matters.
+6. A successful response is `201` or `200` with `date`, `journalUrl` (relative to the app), and `alreadySaved`. A retry with the same file and original date does not add a duplicate while the attachment remains in the journal. For `409` or `503`, retry that same local file and date.
+
+```bash
+curl 'https://app.seanwlawrence.com/api/public/v1/journals/audio' \
+  -H 'Authorization: Bearer YOUR_API_TOKEN' \
+  -F 'date=2026-12-20' -F 'audio=@Recording.m4a;type=audio/mp4'
+```
 
 ### Notes
 

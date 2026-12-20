@@ -1,4 +1,5 @@
 export const API_TOKEN_SCOPES = [
+  "journals:upload-audio",
   "notes:create",
   "notes:read",
   "notes:list",

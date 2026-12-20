@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Switch } from "@/components/ui/switch";
 import { Button } from "@/components/button";
@@ -51,6 +51,8 @@ export const JournalFormClient: React.FC<{
   const [audio, setAudio] = useState<QueuedAudio[]>([]);
   const [audioError, setAudioError] = useState("");
   const [savingOnDevice, setSavingOnDevice] = useState(false);
+  const [savingToServer, startSavingToServer] = useTransition();
+  const [saveError, setSaveError] = useState("");
 
   const addAudio = (file: File, transcriptionMode: "auto" | "skip") => {
     if (!file.size) return;
@@ -68,23 +70,29 @@ export const JournalFormClient: React.FC<{
   const [isRecording, setIsRecording] = useState(false);
 
   const onSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (committing.current || savingToServer) return;
     if (!previewEnabled && !audioRef.current.length) {
-      if ((isRecording || isTranscribing || isUploading) && !window.confirm("Are you sure?")) event.preventDefault();
+      if ((isRecording || isTranscribing || isUploading) && !window.confirm("Are you sure?")) return;
+    } else if (isRecording) {
+      setAudioError("Tap Finish and wait for the recording to appear before saving.");
       return;
-    }
-    if (committing.current || isRecording) {
-      event.preventDefault();
-      if (isRecording) setAudioError("Tap Finish and wait for the recording to appear before saving.");
-      return;
-    }
-    if (!audioRef.current.length) {
-      if ((isTranscribing || isUploading) && !window.confirm("An attachment is still processing. Save without it?")) {
-        event.preventDefault();
-      }
+    } else if (!audioRef.current.length &&
+      (isTranscribing || isUploading) && !window.confirm("An attachment is still processing. Save without it?")) {
       return;
     }
 
-    event.preventDefault();
+    if (!audioRef.current.length) {
+      const form = new FormData(event.currentTarget);
+      setSaveError("");
+      startSavingToServer(async () => {
+        const result = await (journal ? updateJournalAction(form) : createJournalAction(form));
+        setSaveError(result === "conflict"
+          ? "A journal already exists for that date or changed while this form was open. Copy your edits before reopening the journal."
+          : "Couldn’t save the journal. Your edits are still here.");
+      });
+      return;
+    }
     if (isTranscribing || isUploading) {
       setAudioError("A separate attachment is processing. Finish or remove it before saving this recording.");
       return;
@@ -129,7 +137,6 @@ export const JournalFormClient: React.FC<{
       </div>
 
       <form
-        action={journal ? updateJournalAction : createJournalAction}
         className="space-y-2"
         onSubmit={onSubmit}
       >
@@ -309,7 +316,8 @@ export const JournalFormClient: React.FC<{
         ))}
 
         <div className="sticky bottom-[var(--mobile-nav-clearance)] z-10 flex w-full max-w-prose justify-end border-t border-border bg-background/95 py-2 backdrop-blur">
-          <SubmitButton type="submit" variant="primary" className="h-11 min-w-24" disabled={savingOnDevice}>
+          {saveError && <p role="alert" className="text-sm text-rose-600">{saveError}</p>}
+          <SubmitButton type="submit" variant="primary" className="h-11 min-w-24" disabled={savingOnDevice || savingToServer}>
             {savingOnDevice ? "Saving on device…" : "Save"}
           </SubmitButton>
         </div>

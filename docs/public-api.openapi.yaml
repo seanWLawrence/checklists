@@ -3,13 +3,65 @@ jsonSchemaDialect: https://spec.openapis.org/oas/3.1/dialect/base
 info:
   title: Checklists Public API
   version: 1.0.0
-  description: Token-authenticated API for notes and checklists automation.
+  description: Token-authenticated API for notes, checklists, and journal audio.
 servers:
   - url: /
     description: Current deployment origin
 security:
   - bearerAuth: []
 paths:
+  /api/public/v1/journals/audio:
+    post:
+      summary: Attach a voice memo to a local journal date
+      operationId: uploadJournalAudioV1
+      x-required-scope: "journals:upload-audio"
+      description: Identical memo bytes for the same user and date do not create another attachment while the original remains attached.
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [date, audio]
+              properties:
+                date:
+                  type: string
+                  format: date
+                  description: The local journal date on the recording device.
+                audio:
+                  type: string
+                  format: binary
+                  description: M4A file, at most 4,000,000 bytes.
+      responses:
+        "200":
+          description: Memo already attached
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JournalAudioUploadResult"
+        "201":
+          description: Memo attached to the journal
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JournalAudioUploadResult"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "409":
+          description: Journal changed concurrently; retry the same file and date
+        "413":
+          description: File too large
+        "415":
+          description: Unsupported body or audio format
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "503":
+          description: Temporary save failure; retry the same file and date
+
   /api/public/v1/notes:
     get:
       summary: List notes
@@ -303,6 +355,19 @@ components:
         format: uuid
 
   schemas:
+    JournalAudioUploadResult:
+      type: object
+      required: [date, journalUrl, alreadySaved]
+      properties:
+        date:
+          type: string
+          format: date
+        journalUrl:
+          type: string
+          example: /journals/2026-12-20
+        alreadySaved:
+          type: boolean
+
     NoteCreateRequest:
       type: object
       properties:

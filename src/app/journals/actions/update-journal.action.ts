@@ -9,10 +9,7 @@ import { getStringFromFormData } from "@/lib/form-data/get-string-from-form-data
 import { logger } from "@/lib/logger";
 import { Journal, CreatedAtLocal, JournalAsset } from "../journal.types";
 import { validateUserLoggedIn } from "@/lib/auth/validate-user-logged-in";
-import { updateItem } from "@/lib/redis/update-item";
-import { deleteAllItems } from "@/lib/redis/delete-all-items";
-import { getJournalKey } from "../model/get-journal.model";
-import { createItem } from "@/lib/redis/create-item";
+import { writeJournal } from "../model/write-journal.model";
 import { metadataToDatabaseDto } from "@/lib/codec/metadata-to-database-dto";
 import { array } from "purify-ts/Codec";
 import { Metadata } from "@/lib/types";
@@ -22,8 +19,8 @@ import { getJournalAiAnalysis } from "../lib/get-journal-ai-analysis.lib";
 
 export const updateJournalAction = async (
   formData: FormData,
-): Promise<void> => {
-  const response = await EitherAsync(async ({ fromPromise, liftEither }) => {
+): Promise<"conflict" | "error"> => {
+  const response = await EitherAsync(async ({ fromPromise, liftEither, throwE }) => {
     const user = await fromPromise(
       validateUserLoggedIn({ variant: "server-action" }),
     );
@@ -31,6 +28,8 @@ export const updateJournalAction = async (
     const metadata = await liftEither(
       getJsonFromFormData({ name: "metadata", formData, decoder: Metadata }),
     );
+
+    if (metadata.user.username !== user.username) return throwE("error");
 
     const existingCreatedAtLocal = await liftEither(
       getStringFromFormData({ name: "existingCreatedAtLocal", formData }).chain(
@@ -66,7 +65,7 @@ export const updateJournalAction = async (
       Journal.decode({
         ...metadataToDatabaseDto({
           ...metadata,
-          updatedAtIso: new Date(),
+          updatedAtIso: new Date(Math.max(Date.now(), metadata.updatedAtIso.getTime() + 1)),
         }),
         user,
         schemaVersion: 2,
@@ -81,86 +80,21 @@ export const updateJournalAction = async (
       }),
     );
 
-    const dateChanged = createdAtLocal !== existingCreatedAtLocal;
-
-    if (dateChanged) {
-      logger.debug("Date was changed, deleting existing journal");
-
-      await fromPromise(
-        deleteAllItems({
-          keys: [
-            getJournalKey({ user, createdAtLocal: existingCreatedAtLocal }),
-          ],
-        }),
-      );
-
-      logger.debug("Deleted existing journal");
-      logger.debug({ newJournal: journal });
-
-      return fromPromise(
-        createItem({
-          getKeyFn: (item) =>
-            getJournalKey({ createdAtLocal, user: item.user }),
-          item: journal,
-        })
-          .ifRight((x) => {
-            const dateId = x.createdAtLocal;
-            logger.info(`Successfully updated journal with date '${dateId}'`);
-            revalidatePath("/journals");
-            revalidatePath(`/journals/${dateId}`);
-            revalidatePath(`/journals/${dateId}/edit`);
-          })
-          .ifLeft(async (e) => {
-            const createdAtLocal = await liftEither(
-              getStringFromFormData({ name: "createdAtLocal", formData }).chain(
-                CreatedAtLocal.decode,
-              ),
-            );
-
-            logger.error(
-              `Failed to update journal with date '${createdAtLocal}')`,
-            );
-            logger.error(e);
-          }),
-      );
-    }
-
-    logger.debug("Date was not changed, updating existing journal");
-    logger.debug({ updatedJournal: journal });
-
-    return fromPromise(
-      updateItem({
-        getKeyFn: (item) => getJournalKey({ createdAtLocal, user: item.user }),
-        item: journal,
-      })
-        .ifRight((x) => {
-          const dateId = x.createdAtLocal;
-          logger.info(`Successfully updated journal with date '${dateId}'`);
-          revalidatePath("/journals");
-          revalidatePath(`/journals/${dateId}`);
-          revalidatePath(`/journals/${dateId}/edit`);
-        })
-        .ifLeft(async (e) => {
-          const createdAtLocal = await liftEither(
-            getStringFromFormData({ name: "createdAtLocal", formData }).chain(
-              CreatedAtLocal.decode,
-            ),
-          );
-
-          logger.error(`Failed to update journal with date '${createdAtLocal}')`);
-          logger.error(e);
-        }),
-    );
-  }).ifLeft((error) => {
-    logger.error("Failed to update journal");
-    logger.error(error);
-  });
+    const saved = await writeJournal({ journal, prior: metadata, originalDate: existingCreatedAtLocal });
+    if (!saved) return throwE("conflict");
+    revalidatePath("/journals");
+    revalidatePath(`/journals/${existingCreatedAtLocal}`);
+    revalidatePath(`/journals/${existingCreatedAtLocal}/edit`);
+    revalidatePath(`/journals/${createdAtLocal}`);
+    revalidatePath(`/journals/${createdAtLocal}/edit`);
+    return journal;
+  }).run();
 
   if (response.isRight()) {
     await upsertJournalEmbedding({ journal: response.extract() });
-    redirect(
-      `/journals/${response.extract().createdAtLocal}`,
-      RedirectType.push,
-    );
+    redirect(`/journals/${response.extract().createdAtLocal}`, RedirectType.push);
   }
+  if (response.extract() === "conflict") return "conflict";
+  logger.warn("Failed to update journal");
+  return "error";
 };
