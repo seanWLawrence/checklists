@@ -66,3 +66,30 @@ test("rejects oversized, mislabeled or incorrectly dated audio before writing", 
   expect((await POST(request("2026-12-20", new Uint8Array(24)))).status).toBe(415);
   expect(appendJournalVoiceMemo).not.toHaveBeenCalled();
 });
+
+function fileRequest(query = "?date=2026-12-20", bytes = new Uint8Array(m4a()), contentType?: string) {
+  return new NextRequest(`http://localhost/api/public/v1/journals/audio${query}`, {
+    method: "POST",
+    headers: {
+      Authorization: "Bearer test-token",
+      ...(contentType ? { "Content-Type": contentType } : {}),
+    },
+    body: bytes,
+  });
+}
+
+test.each(["audio/mp4", "application/octet-stream", undefined])("accepts a Shortcuts File body with type %s", async (type) => {
+  vi.mocked(appendJournalVoiceMemo).mockResolvedValue("saved");
+  const req = fileRequest(undefined, undefined, type);
+  expect((await POST(req)).status).toBe(201);
+  expect(appendJournalVoiceMemo).toHaveBeenCalledWith({ user: { username: "test" }, date: "2026-12-20", body: m4a() });
+});
+
+test("rejects missing or ambiguous File body dates, oversized bodies without a length header, and non-M4A", async () => {
+  expect((await POST(fileRequest(""))).status).toBe(400);
+  expect((await POST(fileRequest("?date=2026-12-20&date=2026-12-21"))).status).toBe(400);
+  expect((await POST(fileRequest(undefined, new Uint8Array(MAX_VOICE_MEMO_BYTES + 1)))).status).toBe(413);
+  expect((await POST(fileRequest(undefined, new Uint8Array(24)))).status).toBe(415);
+  expect((await POST(fileRequest(undefined, undefined, "application/x-www-form-urlencoded"))).status).toBe(415);
+  expect(appendJournalVoiceMemo).not.toHaveBeenCalled();
+});

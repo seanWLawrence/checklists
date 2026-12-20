@@ -16,9 +16,22 @@ paths:
       operationId: uploadJournalAudioV1
       x-required-scope: "journals:upload-audio"
       description: Identical memo bytes for the same user and date do not create another attachment while the original remains attached.
+      parameters:
+        - in: query
+          name: date
+          required: false
+          description: Local journal date. Required for a direct File body; multipart uses a form field instead.
+          schema:
+            type: string
+            format: date
       requestBody:
         required: true
         content:
+          audio/mp4:
+            schema:
+              type: string
+              format: binary
+              description: Raw M4A file, at most 4,000,000 bytes. Supply date in the URL.
           multipart/form-data:
             schema:
               type: object
