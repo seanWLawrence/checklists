@@ -81,6 +81,18 @@ curl 'https://app.seanwlawrence.com/api/public/v1/journals/audio?date=2026-12-20
   --data-binary '@Recording.m4a'
 ```
 
+### Long journal recordings (up to 128 MB)
+
+For files above 4,000,000 bytes, send the M4A directly to storage rather than through the application's small-file endpoint. Use the same `journals:upload-audio` API token for the first and third requests. The largest file is 128,000,000 bytes. The flow attaches audio only, not a transcript.
+
+1. **Prepare**: `POST https://app.seanwlawrence.com/api/public/v1/journals/audio/prepare` with the bearer token and a JSON body `{"date":"2026-12-20","sizeBytes":20739442}`. Supply the original recording's exact byte count (number or digits-only string), not a rounded MB value. Returns `201` with `uploadId`, `uploadUrl`, `expiresIn` (600 seconds), and `uploadHeaders`. Start uploading within ten minutes; AWS temporary credentials can also expire. There are at most eight prepares per account in ten minutes; a `429` includes `Retry-After`.
+2. **Upload**: `PUT` to the exact returned `uploadUrl`, with the actual file as the raw request body, not JSON or form data. Set `Content-Type: audio/mp4` and `If-None-Match: *`. The HTTP client should send the exact `Content-Length` automatically for the raw file. If the client requires you to supply it explicitly, use the prepared `uploadHeaders.Content-Length` value. **Do not send your app bearer token to this URL.** A successful storage response may have no body. Do not share the temporary URL.
+3. **Finalize**: `POST https://app.seanwlawrence.com/api/public/v1/journals/audio/finalize` with the bearer token and JSON body `{"uploadId":"<uploadId from prepare>"}`. Returns `201` when attached, or `200` if that session already saved. Use the same upload ID to retry this step, even if the PUT URL has expired. A repeat PUT may return `412` if already uploaded; try finalizing that session rather than starting from scratch. The session and its completion receipt expire after 24 hours. A new session is not a deduplication key for a previous session.
+
+**iPhone Shortcut:** Save the recording locally first and use the same saved File through all three calls. Use **Get Details of Files → File Size** as the exact count in bytes (if needed, format in Bytes and remove any grouping separators and unit label). Use **Current Date** and **Format Date** (`yyyy-MM-dd`) for `date`, and **Get Dictionary Value** to read the prepare response's `uploadUrl` and `uploadId`. In the middle **Get Contents of URL** action, use method **PUT**, Request Body **File**, and the two upload headers above. The first and last **Get Contents of URL** actions use method **POST** and Request Body **JSON**. Treat a successful finalize (not just PUT) as the signal the recording is in the journal. Keep the local file if anything fails.
+
+An unfinished upload remains private and is not listed in the journal. Abandoned storage objects are not automatically deleted by this flow.
+
 ### Notes
 
 - `GET /api/public/v1/notes` (`notes:list`)

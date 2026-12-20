@@ -10,6 +10,665 @@ servers:
 security:
   - bearerAuth: []
 paths:
+  /api/public/v1/journals/audio/prepare:
+    post:
+      summary: Prepare an immutable direct M4A upload
+      operationId: prepareJournalAudioV1
+      x-required-scope: "journals:upload-audio"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [date, sizeBytes]
+              properties:
+                date:
+                  type: string
+                  format: date
+                sizeBytes:
+                  description: Exact audio file length in bytes, 16 to 128,000,000.
+                  oneOf:
+                    - type: integer
+                      minimum: 16
+                      maximum: 128000000
+                    - type: string
+                      pattern: '^[0-9]{1,12}  /api/public/v1/journals/audio:
+    post:
+      summary: Attach a voice memo to a local journal date
+      operationId: uploadJournalAudioV1
+      x-required-scope: "journals:upload-audio"
+      description: Identical memo bytes for the same user and date do not create another attachment while the original remains attached.
+      parameters:
+        - in: query
+          name: date
+          required: false
+          description: Local journal date. Required for a direct File body; multipart uses a form field instead.
+          schema:
+            type: string
+            format: date
+      requestBody:
+        required: true
+        content:
+          audio/mp4:
+            schema:
+              type: string
+              format: binary
+              description: Raw M4A file, at most 4,000,000 bytes. Supply date in the URL.
+          multipart/form-data:
+            schema:
+              type: object
+              required: [date, audio]
+              properties:
+                date:
+                  type: string
+                  format: date
+                  description: The local journal date on the recording device.
+                audio:
+                  type: string
+                  format: binary
+                  description: M4A file, at most 4,000,000 bytes.
+      responses:
+        "200":
+          description: Memo already attached
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JournalAudioUploadResult"
+        "201":
+          description: Memo attached to the journal
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JournalAudioUploadResult"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "409":
+          description: Journal changed concurrently; retry the same file and date
+        "413":
+          description: File too large
+        "415":
+          description: Unsupported body or audio format
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "503":
+          description: Temporary save failure; retry the same file and date
+
+  /api/public/v1/notes:
+    get:
+      summary: List notes
+      operationId: listNotesV1
+      x-required-scope: notes:list
+      responses:
+        "200":
+          description: Notes list
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  notes:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/NoteListItem"
+                required: [notes]
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
+    post:
+      summary: Create note
+      operationId: createNoteV1
+      x-required-scope: notes:create
+      x-idempotency: not-idempotent
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NoteCreateRequest"
+      responses:
+        "201":
+          description: Note created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Note"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
+
+  /api/public/v1/notes/{id}:
+    get:
+      summary: Get note
+      operationId: getNoteV1
+      x-required-scope: notes:read
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Note found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Note"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
+    patch:
+      summary: Update note fields
+      operationId: updateNoteV1
+      x-required-scope: notes:update
+      x-updates: [updatedAtIso]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NotePatchRequest"
+      responses:
+        "200":
+          description: Note updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NotePatchResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
+
+  /api/public/v1/checklists:
+    get:
+      summary: List checklists
+      operationId: listChecklistsV1
+      x-required-scope: checklists:list
+      responses:
+        "200":
+          description: Checklists list
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  checklists:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/ChecklistListItem"
+                required: [checklists]
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
+    post:
+      summary: Create checklist
+      operationId: createChecklistV1
+      x-required-scope: checklists:create
+      x-idempotency: not-idempotent
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ChecklistCreateRequest"
+      responses:
+        "201":
+          description: Checklist created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Checklist"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
+
+  /api/public/v1/checklists/{id}:
+    get:
+      summary: Get checklist
+      operationId: getChecklistV1
+      x-required-scope: checklists:read
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Checklist found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Checklist"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
+    patch:
+      summary: Update checklist fields
+      operationId: updateChecklistV1
+      x-required-scope: checklists:update
+      x-updates: [updatedAtIso]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ChecklistPatchRequest"
+      responses:
+        "200":
+          description: Checklist updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChecklistPatchResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
+
+  /api/public/v1/checklists/{id}/share-links:
+    post:
+      summary: Create checklist share link
+      operationId: createChecklistShareLinkV1
+      x-required-scope: checklists:generate-share-link
+      x-idempotency: not-idempotent
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "201":
+          description: Share link created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChecklistShareLink"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: API token
+      description: "Format: pat_<username>.<tokenId>.<secret>"
+
+  parameters:
+    Id:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+
+  schemas:
+    JournalAudioUploadResult:
+      type: object
+      required: [date, journalUrl, alreadySaved]
+      properties:
+        date:
+          type: string
+          format: date
+        journalUrl:
+          type: string
+          example: /journals/2026-12-20
+        alreadySaved:
+          type: boolean
+
+    NoteCreateRequest:
+      type: object
+      properties:
+        name:
+          type: string
+        content:
+          type: string
+      required: [name, content]
+    NotePatchRequest:
+      type: object
+      properties:
+        name:
+          type: string
+        content:
+          type: string
+      additionalProperties: false
+      description: At least one of name or content must be provided.
+    NoteListItem:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        updatedAtIso:
+          type: string
+          format: date-time
+      required: [id, name, updatedAtIso]
+    Note:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        content:
+          type: string
+        createdAtIso:
+          type: string
+          format: date-time
+        updatedAtIso:
+          type: string
+          format: date-time
+      required: [id, name, content, createdAtIso, updatedAtIso]
+    NotePatchResponse:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        content:
+          type: string
+        updatedAtIso:
+          type: string
+          format: date-time
+      required: [id, name, content, updatedAtIso]
+
+    ChecklistCreateRequest:
+      type: object
+      properties:
+        name:
+          type: string
+        content:
+          type: string
+      required: [name, content]
+    ChecklistPatchRequest:
+      type: object
+      properties:
+        name:
+          type: string
+        content:
+          type: string
+      additionalProperties: false
+      description: At least one of name or content must be provided.
+    ChecklistListItem:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        updatedAtIso:
+          type: string
+          format: date-time
+      required: [id, name, updatedAtIso]
+    Checklist:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        content:
+          type: string
+        createdAtIso:
+          type: string
+          format: date-time
+        updatedAtIso:
+          type: string
+          format: date-time
+      required: [id, name, content, createdAtIso, updatedAtIso]
+    ChecklistPatchResponse:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        content:
+          type: string
+        updatedAtIso:
+          type: string
+          format: date-time
+      required: [id, name, content, updatedAtIso]
+
+    ChecklistShareLink:
+      type: object
+      properties:
+        token:
+          type: string
+        url:
+          type: string
+          format: uri
+        expiresAtIso:
+          type: string
+          format: date-time
+      required: [token, url, expiresAtIso]
+
+    Error:
+      type: object
+      properties:
+        error:
+          type: string
+      required: [error]
+
+  responses:
+    BadRequest:
+      description: Bad request
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    Unauthorized:
+      description: Unauthorized
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    Forbidden:
+      description: Forbidden
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    NotFound:
+      description: Resource not found
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    TooManyRequests:
+      description: Rate limited
+      headers:
+        Retry-After:
+          schema:
+            type: string
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    InternalServerError:
+      description: Internal server error
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+
+      responses:
+        "201":
+          description: Private signed URL for one conditional PUT
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [uploadId, uploadUrl, expiresIn, uploadHeaders]
+                properties:
+                  uploadId:
+                    type: string
+                    format: uuid
+                  uploadUrl:
+                    type: string
+                    format: uri
+                  expiresIn:
+                    type: integer
+                    example: 600
+                  uploadHeaders:
+                    type: object
+                    additionalProperties:
+                      type: string
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "413":
+          description: Audio exceeds 128,000,000 bytes
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "503":
+          description: Could not prepare the upload
+
+  /api/public/v1/journals/audio/finalize:
+    post:
+      summary: Attach the prepared and uploaded M4A to its journal date
+      operationId: finalizeJournalAudioV1
+      x-required-scope: "journals:upload-audio"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [uploadId]
+              properties:
+                uploadId:
+                  type: string
+                  format: uuid
+      responses:
+        "200":
+          description: Upload session already attached its memo
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JournalAudioUploadResult"
+        "201":
+          description: Memo attached to the journal
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JournalAudioUploadResult"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          description: Incomplete upload or journal conflict; retry using the same upload ID
+        "415":
+          description: Stored object does not match the requested size and M4A format
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "503":
+          description: Could not finalize the upload
+
   /api/public/v1/journals/audio:
     post:
       summary: Attach a voice memo to a local journal date
