@@ -99,7 +99,7 @@ Required:
 - `AWS_APP_SECRET_NAME`
   - Secrets Manager secret name the worker reads to get `OPENAI_API_KEY`.
 - `OPENAI_TRANSCRIPTION_MODEL`
-  - Use a real model id such as `whisper-1`.
+  - Use a real model id such as `gpt-transcribe`.
 - `OPENAI_TRANSCRIPTION_STRUCTURING_MODEL`
 - `OPENAI_FILE_CLASSIFICATION_MODEL`
 
@@ -177,7 +177,7 @@ Set the resulting runtime values in Vercel Production:
 Optional but recommended in Vercel:
 
 - `LOG_LEVEL=info`
-- `OPENAI_JOURNAL_ANALYSIS_MODEL=gpt-4o-mini`
+- `OPENAI_JOURNAL_ANALYSIS_MODEL=gpt-6-luna`
 - `ADMIN_USERNAMES=<comma-separated admins>`
 
 ### 4. Redeploy

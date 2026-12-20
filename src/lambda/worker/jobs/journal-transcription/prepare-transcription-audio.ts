@@ -1,5 +1,5 @@
 import { execFile as execFileCallback } from "node:child_process";
-import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdtemp, readFile, rm, stat, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { promisify } from "node:util";
@@ -7,6 +7,8 @@ import { EitherAsync } from "purify-ts/EitherAsync";
 import { Either } from "purify-ts/Either";
 
 const execFile = promisify(execFileCallback);
+export const MAX_TRANSCRIPTION_BYTES = 25_000_000;
+
 const CONVERSION_TIMEOUT_MS = 8 * 60 * 1000;
 
 export const getAudioExtractionArgs = ({
@@ -38,7 +40,7 @@ export const prepareTranscriptionAudio = ({
   media: File;
   ffmpegPath?: string;
 }): EitherAsync<unknown, File> => {
-  if (media.type !== "video/mp4") {
+  if (media.type !== "video/mp4" && media.size <= MAX_TRANSCRIPTION_BYTES) {
     return EitherAsync.liftEither(Either.of(media));
   }
 
@@ -57,8 +59,13 @@ export const prepareTranscriptionAudio = ({
         { timeout: CONVERSION_TIMEOUT_MS },
       );
 
-      const audio = await readFile(outputPath);
+      if ((await stat(outputPath)).size > MAX_TRANSCRIPTION_BYTES) {
+        return throwE(
+          new Error("Recording is too large to transcribe even after compression (25 MB limit)."),
+        );
+      }
 
+      const audio = await readFile(outputPath);
       return new File([audio], "audio.m4a", { type: "audio/mp4" });
     } catch (error) {
       return throwE(error);

@@ -1,5 +1,10 @@
 import { config } from "@dotenvx/dotenvx";
 import invariant from "tiny-invariant";
+import {
+  resolveFileClassificationModel,
+  resolveTextModel,
+  resolveTranscriptionModel,
+} from "../../src/lib/openai-models";
 
 config({ strict: false, ignore: ["MISSING_ENV_FILE"] });
 
@@ -16,14 +21,14 @@ export const BASE_URL = getRequired("BASE_URL");
 
 // Third-party services
 export const OPENAI_API_KEY = getRequired("OPENAI_API_KEY");
-export const OPENAI_TRANSCRIPTION_MODEL = getRequired(
-  "OPENAI_TRANSCRIPTION_MODEL",
+export const OPENAI_TRANSCRIPTION_MODEL = resolveTranscriptionModel(
+  process.env.OPENAI_TRANSCRIPTION_MODEL,
 );
-export const OPENAI_TRANSCRIPTION_STRUCTURING_MODEL = getRequired(
-  "OPENAI_TRANSCRIPTION_STRUCTURING_MODEL",
+export const OPENAI_TRANSCRIPTION_STRUCTURING_MODEL = resolveTextModel(
+  process.env.OPENAI_TRANSCRIPTION_STRUCTURING_MODEL,
 );
-export const OPENAI_FILE_CLASSIFICATION_MODEL = getRequired(
-  "OPENAI_FILE_CLASSIFICATION_MODEL",
+export const OPENAI_FILE_CLASSIFICATION_MODEL = resolveFileClassificationModel(
+  process.env.OPENAI_FILE_CLASSIFICATION_MODEL,
 );
 
 // AWS

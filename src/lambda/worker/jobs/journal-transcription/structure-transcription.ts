@@ -1,5 +1,6 @@
 import { generateText, Output } from "ai";
 import { createOpenAI } from "@ai-sdk/openai";
+import { openAITextOptions } from "@/lib/openai-models";
 import { logger } from "@/lib/logger";
 import { workerEnv } from "../../env";
 import { EitherAsync } from "purify-ts/EitherAsync";
@@ -82,7 +83,7 @@ export const structureTranscription = ({
 
     const response = await generateText({
       model: openAiClient(workerEnv.OPENAI_TRANSCRIPTION_STRUCTURING_MODEL),
-      temperature: 0.35,
+      ...openAITextOptions(workerEnv.OPENAI_TRANSCRIPTION_STRUCTURING_MODEL, 0.35),
       abortSignal: AbortSignal.timeout(TIMEOUT_IN_MILLI),
       system:
         "You are a thoughtful journal-writing assistant. Keep the speaker's voice natural, conversational, and human. Preserve detail and nuance instead of aggressively shortening things. Return only strict JSON with no markdown and no extra keys.",

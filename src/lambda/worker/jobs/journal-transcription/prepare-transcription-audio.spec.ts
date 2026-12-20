@@ -1,6 +1,6 @@
 import { test } from "vitest";
 
-import { getAudioExtractionArgs } from "./prepare-transcription-audio";
+import { getAudioExtractionArgs, prepareTranscriptionAudio } from "./prepare-transcription-audio";
 
 test("extracts compact mono AAC audio without video", ({ expect }) => {
   expect(
@@ -23,4 +23,13 @@ test("extracts compact mono AAC audio without video", ({ expect }) => {
     "32k",
     "/tmp/audio.m4a",
   ]);
+});
+
+test("preserves small iPhone recordings without invoking FFmpeg", async ({ expect }) => {
+  const memo = new File(["memo bytes"], "journal.m4a", { type: "audio/mp4" });
+  const result = await prepareTranscriptionAudio({
+    media: memo,
+    ffmpegPath: "/not-installed",
+  }).run();
+  expect(result.unsafeCoerce()).toBe(memo);
 });

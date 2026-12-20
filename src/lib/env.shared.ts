@@ -1,3 +1,4 @@
+import { resolveTextModel } from "./openai-models";
 import { Maybe } from "purify-ts";
 import {
   getOptionalEnv,
@@ -50,7 +51,7 @@ export const MIN_JOURNAL_ANALYSIS_CHARS = (() => {
 
 // OpenAI (non-secret config)
 export const OPENAI_JOURNAL_ANALYSIS_MODEL =
-  getOptionalEnv({ key: "OPENAI_JOURNAL_ANALYSIS_MODEL" }) ?? "gpt-4o-mini";
+  resolveTextModel(getOptionalEnv({ key: "OPENAI_JOURNAL_ANALYSIS_MODEL" }));
 
 // Logger
 export const LOG_LEVEL =

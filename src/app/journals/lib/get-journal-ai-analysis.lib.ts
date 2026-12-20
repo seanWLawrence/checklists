@@ -8,6 +8,7 @@ import {
   MIN_JOURNAL_ANALYSIS_CHARS,
   OPENAI_JOURNAL_ANALYSIS_MODEL,
 } from "@/lib/env.server";
+import { openAITextOptions } from "@/lib/openai-models";
 import { logger } from "@/lib/logger";
 import { getJournalAnalysisInput } from "./get-journal-embedding-input.lib";
 
@@ -55,7 +56,7 @@ export const getJournalAiAnalysis = async ({
   try {
     const response = await generateText({
       model: openai(OPENAI_JOURNAL_ANALYSIS_MODEL),
-      temperature: 0.2,
+      ...openAITextOptions(OPENAI_JOURNAL_ANALYSIS_MODEL, 0.2),
       system:
         "You analyze personal journal entries. Return only strict JSON with no markdown and no extra keys.",
       prompt:

@@ -119,5 +119,9 @@ Optional on the deployed function:
 ## Notes
 
 - Keep `AWS_JOURNAL_VECTOR_DIMENSION` aligned across infra and app runtime.
-- `OPENAI_TRANSCRIPTION_MODEL` should use a real model id such as `whisper-1`.
+- `OPENAI_TRANSCRIPTION_MODEL` should use a real model id such as `gpt-transcribe`.
 - Re-deploying can rotate secret values stored in Secrets Manager.
+
+The deploy maps legacy Whisper and 4o transcription settings to `gpt-transcribe`,
+and the previous 4o Mini text and GPT-5 Nano file-classification settings to
+`gpt-6-luna`. Other explicit model IDs are preserved.
