@@ -1,6 +1,7 @@
 import { Heading } from "@/components/heading";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
+import { JournalTimelineSkeleton, JournalWorkspaceFrame } from "@/app/journals/components/journal-workspace-frame";
 
 function LoadingLabel({ section }: { section?: string }) {
   return <span role="status" className="sr-only">Loading{section && " " + section}…</span>;
@@ -42,42 +43,34 @@ export function CollectionSkeleton({ title, search = false }: { title: string; s
 
 export function JournalEntrySkeleton({ title }: { title: string }) {
   return (
-    <main aria-busy="true" className="mx-auto grid w-full min-w-0 max-w-[80rem] gap-6 lg:grid-cols-[minmax(16rem,20rem)_minmax(0,1fr)] lg:gap-8 xl:gap-12">
-      <LoadingLabel section="journal" />
-      <aside className="hidden space-y-4 lg:block lg:border-r lg:border-border lg:pr-6">
-        <Skeleton className="h-6 w-24" />
-        <Skeleton className="h-7 w-full pointer-coarse:h-9" />
-        {Array.from({length: 5}, (_, index) => (
-          <div key={index} className="space-y-2 p-3">
-            <Skeleton className="h-4 w-28" /><Skeleton className="h-3 w-full" /><Skeleton className="h-3 w-3/4" />
-          </div>
-        ))}
-      </aside>
+    <main aria-busy="true">
+      <JournalWorkspaceFrame timeline={<JournalTimelineSkeleton />}>
       <div className="min-w-0 space-y-4 md:space-y-5">
         <Skeleton className="h-7 w-20 lg:hidden pointer-coarse:h-9" />
         <Heading level={1}>{title}</Heading>
-        <Card className="gap-3 px-4">
+        <div className="space-y-3">
           <Skeleton className="h-4 w-32" />
           <div className="flex gap-2"><Skeleton className="h-7 w-32 pointer-coarse:h-9" /><Skeleton className="h-7 w-24 pointer-coarse:h-9" /></div>
           <Skeleton className="h-3 w-56 max-w-full" />
-        </Card>
-        <Card className="gap-4 px-4">
+        </div>
+        <div className="space-y-4">
           <Skeleton className="h-4 w-28" />
           <div className="grid gap-4 xl:grid-cols-3">
             {[0,1,2].map((index) => <div key={index} className="space-y-2"><Skeleton className="h-3 w-28" /><Skeleton className="h-2 w-full rounded-full" /></div>)}
           </div>
-        </Card>
-        <Card className="gap-3 px-4">
+        </div>
+        <div className="space-y-3">
           <Skeleton className="h-4 w-24" />
-          <Skeleton className="h-32 w-full" />
-        </Card>
-        <Card className="gap-3 px-4">
+          <Skeleton className="h-48 w-full md:h-64" />
+        </div>
+        <div className="space-y-3">
           <Skeleton className="h-4 w-24" />
           <div className="grid gap-4 lg:grid-cols-2">
-            {[0,1,2,3].map(index => <div className="space-y-2" key={index}><Skeleton className="h-3 w-24" /><Skeleton className="h-9 w-full pointer-coarse:h-12" /></div>)}
+            {[0,1,2,3].map(index => <div className="space-y-2" key={index}><Skeleton className="h-3 w-24" /><Skeleton className="h-7 w-48 max-w-full pointer-coarse:h-9" /></div>)}
           </div>
-        </Card>
+        </div>
       </div>
+      </JournalWorkspaceFrame>
     </main>
   );
 }

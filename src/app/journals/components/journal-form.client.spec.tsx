@@ -97,6 +97,8 @@ it("groups optional activity controls under the same card legend style as check-
   const activities = screen.getByRole("group", { name: "Activities" });
   const checkIn = screen.getByRole("group", { name: "Daily check-in" });
   expect(activities.querySelector("legend")?.className).toEqual(checkIn.querySelector("legend")?.className);
+  expect(activities.parentElement?.classList.contains("bg-card")).toBe(false);
+  expect(checkIn.parentElement?.classList.contains("bg-card")).toBe(false);
   expect(within(activities).getByRole("group", { name: "Body" })).toBeTruthy();
   expect(within(activities).getByRole("radiogroup", { name: "Cardio" })).toBeTruthy();
 });

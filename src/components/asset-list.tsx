@@ -6,6 +6,7 @@ import { Label } from "@/components/label";
 import { Input } from "@/components/input";
 import { buttonClassName } from "./button-classes";
 import { AssetItemWithPreview } from "@/components/assets/asset.types";
+import { JournalAudioAssetRow } from "./journal-audio-asset-row";
 
 type TranscribeStatus = "idle" | "loading" | "done" | "error";
 
@@ -75,6 +76,20 @@ export const AssetList: React.FC<{
       {sortedAssets.map((asset) => {
         const transcribeStatus = transcribeStatusByFilename?.[asset.filename];
 
+        if (showTranscriptionStatus && asset.variant === "audio") {
+          return (
+            <JournalAudioAssetRow
+              key={asset.filename}
+              asset={asset}
+              fileSize={typeof asset.fileSizeBytes === "number" ? formatFileSize({ fileSizeBytes: asset.fileSizeBytes }) : undefined}
+              transcribeStatus={transcribeStatus}
+              onTranscribeAction={onTranscribeClick && (shouldShowTranscribeButton?.(asset, transcribeStatus) ?? true) ? () => onTranscribeClick(asset) : undefined}
+              onRemoveAction={onRemoveClick ? () => onRemoveClick(asset) : undefined}
+              onCaptionChangeAction={onCaptionChange && shouldShowCaptionField ? (caption) => onCaptionChange(asset, caption) : undefined}
+            />
+          );
+        }
+
         return (
           <div key={asset.filename} className="space-y-0">
             <div className="flex items-center justify-between gap-2 text-xs text-zinc-900 dark:text-zinc-100 pb-1">
@@ -82,11 +97,7 @@ export const AssetList: React.FC<{
                 <p className="truncate -mb-1 space-x-1">
                   <span>{asset.caption}</span>
 
-                  {showTranscriptionStatus && asset.variant === "audio" && (
-                    <span className="rounded-md bg-muted px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground">
-                      {transcribeStatus === "loading" ? "Transcribing…" : transcribeStatus === "error" ? "Transcription failed" : asset.transcriptionMetadata || transcribeStatus === "done" ? "Transcribed" : "Audio only"}
-                    </span>
-                  )}
+
                   {typeof asset.fileSizeBytes === "number" && (
                     <span className="text-[10px] text-zinc-600 dark:text-zinc-400">
                       {formatFileSize({ fileSizeBytes: asset.fileSizeBytes })}

@@ -43,3 +43,14 @@ test("entry loading preserves the journal workspace and hides its timeline on ph
   expect(container.querySelector("aside")?.classList.contains("hidden")).toBe(true);
   expect(container.querySelector("aside")?.classList.contains("lg:block")).toBe(true);
 });
+
+test("uses identical timeline placeholder markup in home and entry loading", () => {
+  const { rerender, container } = render(<JournalLoading />);
+  const placeholder = container.querySelector('[data-slot="journal-timeline-skeleton"]')?.outerHTML;
+  const homeSidebar = container.querySelector("aside")?.className;
+  expect(placeholder).toBeTruthy();
+  rerender(<JournalEntrySkeleton title="Edit journal" />);
+  expect(container.querySelector('[data-slot="journal-timeline-skeleton"]')?.outerHTML).toBe(placeholder);
+  expect(container.querySelector("aside")?.className).toBe(homeSidebar + " hidden lg:block");
+  expect(container.querySelector("[data-slot=card]")).toBeNull();
+});

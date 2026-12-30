@@ -253,7 +253,7 @@ export const JournalFormClient: React.FC<{
           onRecordedAudioAction={canQueueAudio ? addAudio : undefined}
           afterVoice={
             <section id="journal-ratings" className="scroll-mt-24">
-              <Fieldset legend="Daily check-in">
+              <Fieldset appearance="plain" legend="Daily check-in">
                 <div className="grid grid-cols-1 gap-1.5 md:gap-3 xl:grid-cols-3 xl:gap-4">
                   {JOURNAL_RATING_FIELDS.map(({ formName, key, label }) => (
                     <Slider
@@ -313,14 +313,16 @@ export const JournalFormClient: React.FC<{
         />
 
         <section id="journal-activities" className="scroll-mt-24">
-          <Fieldset legend="Activities">
-            <div className="space-y-4 md:space-y-5">
-              {JOURNAL_ACTIVITY_GROUPS.map((group) => (
-                <FieldSet key={group.key} className="min-w-0 gap-1">
-                  <FieldLegend variant="label" className="mb-1 font-semibold uppercase tracking-wider text-muted-foreground">{group.label}</FieldLegend>
-                  <JournalActivityGroup group={group} checkIn={journal?.checkIn} />
-                </FieldSet>
-              ))}
+          <Fieldset appearance="plain" legend="Activities">
+            <div className="@container/activities">
+              <div className="columns-1 gap-6 @min-[48rem]/activities:columns-2">
+                {JOURNAL_ACTIVITY_GROUPS.map((group) => (
+                  <FieldSet key={group.key} className="@container/activity-group mb-4 min-w-0 break-inside-avoid gap-2">
+                    <FieldLegend className="mb-2 font-semibold text-foreground">{group.label}</FieldLegend>
+                    <JournalActivityGroup group={group} checkIn={journal?.checkIn} />
+                  </FieldSet>
+                ))}
+              </div>
             </div>
           </Fieldset>
         </section>

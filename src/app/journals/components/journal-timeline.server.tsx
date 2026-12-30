@@ -84,7 +84,7 @@ export async function JournalTimeline({ selectedDate, sinceYear, page, q = "", m
       <form action="/journals" method="get" className="space-y-2 px-3">
         <div className="space-y-1">
           <label htmlFor="journal-search" className="block text-xs font-medium text-muted-foreground">Search by meaning</label>
-          <Input id="journal-search" name="q" defaultValue={q} placeholder="A stressful week…" autoComplete="off" />
+          <Input id="journal-search" name="q" defaultValue={q} placeholder="A moment I felt grateful…" autoComplete="off" />
         </div>
         <div className="flex items-end gap-2">
           <label className="min-w-0 flex-1 space-y-1 text-xs font-medium text-muted-foreground">

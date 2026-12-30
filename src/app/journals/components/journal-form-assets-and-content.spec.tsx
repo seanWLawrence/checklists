@@ -15,7 +15,7 @@ it("keeps the compact writing panel collapsible without losing journal text or r
     </form>,
   );
   const textarea = screen.getByRole<HTMLTextAreaElement>("textbox", { name: "Your thoughts" });
-  expect(textarea.rows).toBe(4);
+  expect(textarea.rows).toBe(8);
   expect(textarea.classList.contains("placeholder:text-xs")).toBe(true);
   expect(screen.queryByText("Your thoughts")).toBeNull();
   fireEvent.change(textarea, { target: { value: "Updated note" } });

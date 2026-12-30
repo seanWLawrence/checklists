@@ -2,7 +2,6 @@
 
 import { useId, useMemo, useState } from "react";
 import { Button } from "@/components/button";
-import { Card } from "@/components/ui/card";
 import { ChevronDown, ChevronUp } from "lucide-react";
 import { Textarea } from "@/components/textarea";
 import { Fieldset } from "@/components/fieldset";
@@ -84,7 +83,7 @@ export const JournalFormAssetsAndContent: React.FC<{
   return (
     <>
       <section id="journal-voice" className="scroll-mt-24">
-      <Fieldset legend="Voice & attachments" className="w-full">
+      <Fieldset appearance="plain" legend="Voice & attachments" className="w-full">
         <JournalAssetManager
           name={assetsName}
           recorderExtras={recordingExtras}
@@ -102,14 +101,14 @@ export const JournalFormAssetsAndContent: React.FC<{
       {afterVoice}
 
       <section id="journal-writing" className="scroll-mt-24">
-        <Card className="gap-2 p-3 md:p-4">
+        <div className="flex min-w-0 flex-col gap-2">
           <Button
             type="button"
             variant="ghost"
             aria-label={isContentExpanded ? "Collapse journal" : "Expand journal"}
             aria-expanded={isContentExpanded}
             aria-controls={`${contentTextareaId}-panel`}
-            className="-mx-2 justify-between text-sm font-semibold"
+            className="-mx-2 justify-between text-base font-semibold"
             onClick={() => setIsContentExpanded((current) => !current)}
           >
             Journal
@@ -123,8 +122,8 @@ export const JournalFormAssetsAndContent: React.FC<{
               value={contentValue}
               onChange={(event) => setContent(event.target.value)}
               placeholder={contentPlaceholder}
-              rows={4}
-              className="w-full max-w-none resize-y pointer-fine:md:min-h-40 pointer-fine:md:text-sm/relaxed placeholder:text-xs placeholder:font-normal"
+              rows={8}
+              className="w-full max-w-none resize-y pointer-fine:md:min-h-64 pointer-fine:md:text-sm/relaxed placeholder:text-xs placeholder:font-normal"
             />
           </div>
           <input
@@ -133,7 +132,7 @@ export const JournalFormAssetsAndContent: React.FC<{
             value={transcriptionRaw}
             readOnly
           />
-        </Card>
+        </div>
       </section>
     </>
   );

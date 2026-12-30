@@ -10,7 +10,6 @@ import { loadJournalDates, loadJournalEntry } from "../components/journal-timeli
 import { prettyDate } from "../lib/pretty-date.lib";
 import { AssetList } from "@/components/asset-list";
 import { Fieldset } from "@/components/fieldset";
-import { Card } from "@/components/ui/card";
 import { getPresignedGetObjectUrl } from "@/lib/aws/s3/get-presigned-get-object-url";
 import { JOURNAL_RATING_FIELDS } from "../lib/journal-check-in";
 import { getJournalAssetResponseContentType } from "../lib/get-journal-asset-response-content-type.lib";
@@ -57,7 +56,7 @@ const Journal: React.FC<{ params: Params }> = async ({ params }) => {
             <Link href={editUrl} className={buttonVariants()}><PencilLine aria-hidden="true" /> Edit</Link>
           </header>
 
-          <Fieldset legend="Voice & attachments">
+          <Fieldset appearance="plain" legend="Voice & attachments">
             <JournalVoiceActions
               editUrl={editUrl}
               technicalDetails={(journal.entry.transcriptionRaw?.trim() || assets.some((asset) => asset.transcriptionMetadata)) ? (
@@ -86,7 +85,7 @@ const Journal: React.FC<{ params: Params }> = async ({ params }) => {
             ) : null}
           </Fieldset>
 
-          <Fieldset legend="Daily check-in">
+          <Fieldset appearance="plain" legend="Daily check-in">
             <div className="grid grid-cols-1 gap-4 xl:grid-cols-3">
               {JOURNAL_RATING_FIELDS.map(({ key, label }) => {
                 const value = journal.checkIn.ratings?.[key];
@@ -100,16 +99,16 @@ const Journal: React.FC<{ params: Params }> = async ({ params }) => {
             </div>
           </Fieldset>
 
-          <Card role="region" aria-label="Journal" className="gap-2 p-3 md:p-4">
+          <section aria-label="Journal" className="flex min-w-0 flex-col gap-2">
             {content ? (
-              <div className="prose prose-sm max-w-none break-words dark:prose-invert prose-headings:font-semibold prose-pre:overflow-x-auto prose-img:max-w-full prose-ul:list-disc prose-ul:pl-5 prose-ol:list-decimal prose-ol:pl-5 prose-li:marker:text-muted-foreground" dangerouslySetInnerHTML={{ __html: renderJournalContent(content) }} />
+              <div className="prose prose-sm max-w-none break-words dark:prose-invert prose-headings:mt-4 prose-headings:mb-1 prose-headings:text-sm prose-headings:font-semibold prose-h1:text-base prose-p:my-2 prose-ul:my-1.5 prose-ol:my-1.5 prose-li:my-0.5 prose-li:leading-snug prose-pre:overflow-x-auto prose-img:max-w-full prose-ul:list-disc prose-ul:pl-5 prose-ol:list-decimal prose-ol:pl-5 prose-li:marker:text-muted-foreground" dangerouslySetInnerHTML={{ __html: renderJournalContent(content) }} />
             ) : null}
             <Link href={`${editUrl}?focus=write`} className={cn(buttonVariants({ variant: "ghost" }), "w-fit self-start")}><PencilLine aria-hidden="true" /> {content ? "Edit writing" : "Write a thought"}</Link>
-          </Card>
+          </section>
 
           <JournalActivitySummary checkIn={journal.checkIn} />
 
-          <Fieldset legend="AI insights">
+          <Fieldset appearance="plain" legend="AI insights">
             {journal.analysis?.dailySummary && <p className="whitespace-pre-wrap text-sm leading-relaxed">{journal.analysis.dailySummary}</p>}
             {sentimentInfo && sentiment && (
               <p className="text-sm text-muted-foreground">
