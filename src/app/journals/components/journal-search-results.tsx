@@ -63,7 +63,7 @@ export const JournalSearchResults: React.FC<{
 }> = ({ q, sinceYear, matches }) => {
   if (q.length === 0) {
     return (
-      <p className="text-sm text-muted-foreground">
+      <p className="px-3 text-sm text-muted-foreground">
         Enter a phrase and run semantic search across your journal entries.
       </p>
     );
@@ -71,7 +71,7 @@ export const JournalSearchResults: React.FC<{
 
   if (matches.length === 0) {
     return (
-      <p className="text-sm text-muted-foreground">
+      <p className="px-3 text-sm text-muted-foreground">
         No semantic matches found for &quot;{q}&quot;.
       </p>
     );
@@ -79,7 +79,7 @@ export const JournalSearchResults: React.FC<{
 
   return (
     <div className="space-y-3">
-      <p className="text-sm text-muted-foreground">
+      <p className="px-3 text-sm text-muted-foreground">
         Found {matches.length} semantic match
         {matches.length === 1 ? "" : "es"} for &quot;{q}&quot;
         {sinceYear ? ` in ${sinceYear}` : ""}.

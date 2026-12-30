@@ -3,6 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/cn";
 import { Button } from "./button";
+import { Ellipsis, FilePlus, Mic } from "lucide-react";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 
 type RecorderStatus = "idle" | "recording" | "paused" | "error";
 type RecordingTranscriptionMode = "auto" | "skip";
@@ -255,6 +257,10 @@ export const AudioRecorderInput: React.FC<{
   shouldShowRecordOnlyOption?: boolean;
   buttonClassName?: string;
   prominent?: boolean;
+  compactActions?: {
+    importAction?: React.ReactNode;
+    onAddFiles?: () => void;
+  };
   onRecordingChangeAction?: (isRecording: boolean) => void;
 }> = ({
   onChangeAction,
@@ -262,6 +268,7 @@ export const AudioRecorderInput: React.FC<{
   shouldShowRecordOnlyOption = true,
   buttonClassName,
   prominent = false,
+  compactActions,
   onRecordingChangeAction,
 }) => {
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
@@ -548,9 +555,47 @@ export const AudioRecorderInput: React.FC<{
     }
   };
 
+  const isIdle = status === "idle" || status === "error";
+
   return (
-    <div className={"flex flex-col space-y-2"}>
-      {recorderAvailable ? (
+    <div className={compactActions ? "flex min-w-0 flex-col gap-2" : "flex flex-col space-y-2"}>
+      {compactActions && isIdle ? (
+        <>
+          <div className="flex flex-wrap items-center gap-2">
+            {recorderAvailable && shouldShowTranscribeOption && (
+              <Button type="button" variant="primary" className={buttonClassName} onClick={() => void startRecording("auto")}>
+                <Mic aria-hidden="true" /> Record + transcribe
+              </Button>
+            )}
+            {recorderAvailable && !shouldShowTranscribeOption && shouldShowRecordOnlyOption && (
+              <Button type="button" variant="primary" className={buttonClassName} onClick={() => void startRecording("skip")}>
+                <Mic aria-hidden="true" /> Record
+              </Button>
+            )}
+            {compactActions.importAction}
+            {((recorderAvailable && shouldShowRecordOnlyOption && shouldShowTranscribeOption) || compactActions.onAddFiles) && (
+              <DropdownMenu>
+                <DropdownMenuTrigger render={<Button type="button" variant="ghost" size="icon" aria-label="More recording and attachment actions" />}>
+                  <Ellipsis aria-hidden="true" />
+                </DropdownMenuTrigger>
+                <DropdownMenuContent>
+                  {recorderAvailable && shouldShowRecordOnlyOption && shouldShowTranscribeOption && (
+                    <DropdownMenuItem value="record-only" onSelect={() => void startRecording("skip")}>
+                      <Mic aria-hidden="true" /> Record only
+                    </DropdownMenuItem>
+                  )}
+                  {compactActions.onAddFiles && (
+                    <DropdownMenuItem value="add-files" onSelect={compactActions.onAddFiles}>
+                      <FilePlus aria-hidden="true" /> Add files
+                    </DropdownMenuItem>
+                  )}
+                </DropdownMenuContent>
+              </DropdownMenu>
+            )}
+          </div>
+          {!recorderAvailable && <p className="text-xs text-muted-foreground">Audio recording isn&apos;t supported on this device.</p>}
+        </>
+      ) : recorderAvailable ? (
         <div
           className={cn("flex items-center gap-2", { "flex-wrap": prominent,
             "rounded-lg py-1.5 px-3 bg-muted/50":

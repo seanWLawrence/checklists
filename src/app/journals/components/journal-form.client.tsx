@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, useSyncExternalStore, useTransition } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Slider } from "@/components/ui/slider";
 import { Button } from "@/components/button";
@@ -21,6 +21,7 @@ import { DeleteJournalForm } from "../[createdAtLocal]/edit/delete-journal-form"
 import { createJournalAction } from "../actions/create-journal.action";
 import { updateJournalAction } from "../actions/update-journal.action";
 import { Fieldset } from "@/components/fieldset";
+import { FieldLegend, FieldSet } from "@/components/ui/field";
 import { JournalFormAssetsAndContent } from "./journal-form-assets-and-content";
 import {
   JOURNAL_ACTIVITY_GROUPS,
@@ -71,6 +72,13 @@ export const JournalFormClient: React.FC<{
   const formRef = useRef<HTMLFormElement>(null);
   const initialFields = useRef<string | null>(null);
   const didFocus = useRef(false);
+  const didFocusImport = useRef(false);
+  const focusImportButton = useCallback((button: HTMLButtonElement | null) => {
+    if (button && focus === "import" && !didFocusImport.current) {
+      didFocusImport.current = true;
+      button.focus({ preventScroll: true });
+    }
+  }, [focus]);
   const [audio, setAudio] = useState<QueuedAudio[]>([]);
   const [audioError, setAudioError] = useState("");
   const [localSaveFailed, setLocalSaveFailed] = useState(false);
@@ -117,7 +125,6 @@ export const JournalFormClient: React.FC<{
     didFocus.current = true;
     section.scrollIntoView?.({ block: "start" });
     if (focus === "write") section.querySelector("textarea")?.focus({ preventScroll: true });
-    if (focus === "import") document.getElementById("journal-import-audio")?.focus({ preventScroll: true });
   }, [focus, canQueueAudio]);
 
   const onSubmit = (event: React.FormEvent<HTMLFormElement>) => {
@@ -261,72 +268,67 @@ export const JournalFormClient: React.FC<{
               </Fieldset>
             </section>
           }
-          recordingExtras={
+          recordingImportAction={canQueueAudio || audio.length > 0 ? (
+            <>
+              <input
+                ref={importRef}
+                type="file"
+                accept="audio/*,.m4a,.wav,.mp3,.webm,.ogg"
+                hidden
+                onChange={(event) => {
+                  const file = event.target.files?.[0];
+                  event.target.value = "";
+                  if (!file) return;
+                  const format = /\.m4a$/i.test(file.name) ? "audio/mp4" : file.type;
+                  if (!format.startsWith("audio/")) {
+                    setAudioError("Choose an audio file, such as a Voice Memo.");
+                    return;
+                  }
+                  addAudio(format === file.type ? file : new File([file], file.name, { type: format }), "auto");
+                }}
+              />
+              <Button ref={focusImportButton} id="journal-import-audio" aria-label="Import audio to transcribe" type="button" variant="outline" disabled={savingOnDevice} onClick={() => importRef.current?.click()}>
+                <FileAudio aria-hidden="true" /> Import audio
+              </Button>
+            </>
+          ) : undefined}
+          recordingExtras={audio.length > 0 || audioError ? (
             <div className="space-y-2">
-              {(canQueueAudio || audio.length > 0) && (
-                <div className="space-y-2">
-                  <input
-                    ref={importRef}
-                    type="file"
-                    accept="audio/*,.m4a,.wav,.mp3,.webm,.ogg"
-                    hidden
-                    onChange={(event) => {
-                      const file = event.target.files?.[0];
-                      event.target.value = "";
-                      if (!file) return;
-                      const format = /\.m4a$/i.test(file.name) ? "audio/mp4" : file.type;
-                      if (!format.startsWith("audio/")) {
-                        setAudioError("Choose an audio file, such as a Voice Memo.");
-                        return;
-                      }
-                      addAudio(format === file.type ? file : new File([file], file.name, { type: format }), "auto");
-                    }}
-                  />
-                  <Button id="journal-import-audio" type="button" variant="outline" disabled={savingOnDevice} onClick={() => importRef.current?.click()}>
-                    <FileAudio aria-hidden="true" /> Import audio to transcribe
+              {audio.map(({ file, transcriptionMode }, index) => (
+                <div key={index} className="flex flex-wrap items-center gap-2 rounded-lg bg-muted/50 p-2 text-sm">
+                  <span className="min-w-0 flex-1 break-all">{file.name}<span className="block text-xs text-muted-foreground">{transcriptionMode === "auto" ? "Transcribe after save" : "Audio only"}</span></span>
+                  {localSaveFailed && (
+                    <Button type="button" variant="outline" onClick={() => downloadJournalFile(file)}>
+                      Download audio
+                    </Button>
+                  )}
+                  <Button type="button" variant="ghost" disabled={savingOnDevice} onClick={() => removeAudio(index)}>
+                    Remove
                   </Button>
-                  <p className="text-xs text-muted-foreground">
-                    For locked-screen recording on iPhone, record in Voice Memos, save to Files, then import here.
-                  </p>
-                  {audio.map(({ file, transcriptionMode }, index) => (
-                    <div key={index} className="flex flex-wrap items-center gap-2 rounded-lg bg-muted/50 p-2 text-sm">
-                      <span className="min-w-0 flex-1 break-all">{file.name}<span className="block text-xs text-muted-foreground">{transcriptionMode === "auto" ? "Transcribe after save" : "Audio only"}</span></span>
-                      {localSaveFailed && (
-                        <Button type="button" variant="outline" onClick={() => downloadJournalFile(file)}>
-                          Download audio
-                        </Button>
-                      )}
-                      <Button type="button" variant="ghost" disabled={savingOnDevice} onClick={() => removeAudio(index)}>
-                        Remove
-                      </Button>
-                    </div>
-                  ))}
-                  {audio.length > 0 && (
-                    <p className="text-sm">Save keeps your recording on this device first. If iOS pauses it, processing resumes when you reopen Checklists online.</p>
-                )}
-              </div>
-              )}
+                </div>
+              ))}
               {audioError && <p role="alert" className="text-sm text-rose-600">{audioError}</p>}
             </div>
-          }
+          ) : undefined}
         />
 
-        <section id="journal-activities" className="scroll-mt-24 space-y-3">
-          <div className="space-y-1">
-            <Heading level={2}>Activities</Heading>
-            <p className="text-sm text-muted-foreground">Tap a level for each activity. Everything is optional.</p>
-          </div>
-          {JOURNAL_ACTIVITY_GROUPS.map((group) => (
-            <Fieldset key={group.key} legend={group.label}>
-              <JournalActivityGroup group={group} checkIn={journal?.checkIn} />
-            </Fieldset>
-          ))}
+        <section id="journal-activities" className="scroll-mt-24">
+          <Fieldset legend="Activities">
+            <div className="space-y-4 md:space-y-5">
+              {JOURNAL_ACTIVITY_GROUPS.map((group) => (
+                <FieldSet key={group.key} className="min-w-0 gap-1">
+                  <FieldLegend variant="label" className="mb-1 font-semibold uppercase tracking-wider text-muted-foreground">{group.label}</FieldLegend>
+                  <JournalActivityGroup group={group} checkIn={journal?.checkIn} />
+                </FieldSet>
+              ))}
+            </div>
+          </Fieldset>
         </section>
 
         <div className="sticky bottom-[var(--mobile-nav-clearance)] z-10 flex w-full flex-wrap items-center justify-end gap-2 rounded-lg bg-background/95 py-2 backdrop-blur md:gap-3 md:px-1">
           {audio.length > 0 && <span className="mr-auto w-full text-xs text-muted-foreground md:w-auto">{audio.length} {audio.length === 1 ? "recording" : "recordings"} ready to save</span>}
           {saveError && <p role="alert" className="text-sm text-rose-600">{saveError}</p>}
-          <SubmitButton type="submit" variant="primary" className="w-full min-w-24 md:w-auto" disabled={savingOnDevice || savingToServer}>
+          <SubmitButton type="submit" variant="primary" className="w-full md:w-auto" disabled={savingOnDevice || savingToServer}>
             {savingOnDevice ? "Saving on device…" : savingToServer ? "Saving…" : "Save"}
           </SubmitButton>
         </div>

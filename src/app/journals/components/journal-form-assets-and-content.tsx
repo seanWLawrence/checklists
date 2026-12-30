@@ -5,7 +5,6 @@ import { Button } from "@/components/button";
 import { Card } from "@/components/ui/card";
 import { ChevronDown, ChevronUp } from "lucide-react";
 import { Textarea } from "@/components/textarea";
-import { Label } from "@/components/label";
 import { Fieldset } from "@/components/fieldset";
 import { JournalAsset } from "../journal.types";
 import { mergeJournalContentByHeading } from "../lib/merge-journal-content-by-heading.lib";
@@ -24,6 +23,7 @@ export const JournalFormAssetsAndContent: React.FC<{
   assetsName?: string;
   contentPlaceholder?: string;
   recordingExtras?: React.ReactNode;
+  recordingImportAction?: React.ReactNode;
   afterVoice?: React.ReactNode;
   onTranscribingChangeAction?: (isTranscribing: boolean) => void;
   onUploadingChangeAction?: (isUploading: boolean) => void;
@@ -38,6 +38,7 @@ export const JournalFormAssetsAndContent: React.FC<{
   assetsName = "assets",
   contentPlaceholder,
   recordingExtras,
+  recordingImportAction,
   afterVoice,
   onTranscribingChangeAction,
   onUploadingChangeAction,
@@ -84,10 +85,10 @@ export const JournalFormAssetsAndContent: React.FC<{
     <>
       <section id="journal-voice" className="scroll-mt-24">
       <Fieldset legend="Voice & attachments" className="w-full">
-        <p className="text-xs text-muted-foreground">Capture thoughts now, then save when you’re ready.</p>
         <JournalAssetManager
           name={assetsName}
           recorderExtras={recordingExtras}
+          recorderImportAction={recordingImportAction}
           initialUploadedAssets={initialAssets}
           onTranscribeChangeAction={onTranscribeChange}
           onTranscribingChangeAction={onTranscribingChangeAction}
@@ -102,31 +103,29 @@ export const JournalFormAssetsAndContent: React.FC<{
 
       <section id="journal-writing" className="scroll-mt-24">
         <Card className="gap-2 p-3 md:p-4">
-          <div className="flex min-w-0 items-center justify-between gap-2">
-            <h2 className="text-sm font-semibold">Journal</h2>
-            <Button
-              type="button"
-              variant="ghost"
-              aria-expanded={isContentExpanded}
-              aria-controls={`${contentTextareaId}-panel`}
-              onClick={() => setIsContentExpanded((current) => !current)}
-            >
-              {isContentExpanded ? "Collapse" : "Expand"}
-              {isContentExpanded ? <ChevronUp aria-hidden="true" /> : <ChevronDown aria-hidden="true" />}
-            </Button>
-          </div>
+          <Button
+            type="button"
+            variant="ghost"
+            aria-label={isContentExpanded ? "Collapse journal" : "Expand journal"}
+            aria-expanded={isContentExpanded}
+            aria-controls={`${contentTextareaId}-panel`}
+            className="-mx-2 justify-between text-sm font-semibold"
+            onClick={() => setIsContentExpanded((current) => !current)}
+          >
+            Journal
+            {isContentExpanded ? <ChevronUp aria-hidden="true" /> : <ChevronDown aria-hidden="true" />}
+          </Button>
           <div id={`${contentTextareaId}-panel`} hidden={!isContentExpanded}>
-            <Label label="Your thoughts">
-              <Textarea
-                id={contentTextareaId}
-                name={contentName}
-                value={contentValue}
-                onChange={(event) => setContent(event.target.value)}
-                placeholder={contentPlaceholder}
-                rows={4}
-                className="w-full max-w-none resize-y pointer-fine:md:min-h-40 pointer-fine:md:text-sm/relaxed"
-              />
-            </Label>
+            <Textarea
+              id={contentTextareaId}
+              aria-label="Your thoughts"
+              name={contentName}
+              value={contentValue}
+              onChange={(event) => setContent(event.target.value)}
+              placeholder={contentPlaceholder}
+              rows={4}
+              className="w-full max-w-none resize-y pointer-fine:md:min-h-40 pointer-fine:md:text-sm/relaxed placeholder:text-xs placeholder:font-normal"
+            />
           </div>
           <input
             type="hidden"

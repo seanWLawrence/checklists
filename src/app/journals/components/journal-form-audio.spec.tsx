@@ -28,8 +28,9 @@ vi.mock("./journal-date-input", () => ({
   ),
 }));
 vi.mock("./journal-form-assets-and-content", () => ({
-  JournalFormAssetsAndContent: ({ recordingExtras, afterVoice, onRecordedAudioAction }: {
+  JournalFormAssetsAndContent: ({ recordingExtras, recordingImportAction, afterVoice, onRecordedAudioAction }: {
     recordingExtras: React.ReactNode;
+    recordingImportAction: React.ReactNode;
     afterVoice: React.ReactNode;
     onRecordedAudioAction?: (file: File, mode: "auto" | "skip") => void;
   }) => (
@@ -40,6 +41,7 @@ vi.mock("./journal-form-assets-and-content", () => ({
           )}>Finish audio-only recording</button>
         : <p>Synchronous recorder fallback</p>}
       <textarea name="content" defaultValue="Synthetic test journal" />
+      {recordingImportAction}
       {recordingExtras}
       {afterVoice}
     </>

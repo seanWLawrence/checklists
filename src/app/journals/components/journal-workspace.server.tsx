@@ -39,8 +39,10 @@ export function JournalWorkspace({
 function TimelineFallback() {
   return <div aria-busy="true" className="space-y-4">
     <span role="status" className="sr-only">Loading entries…</span>
-    <Skeleton className="h-5 w-24" />
-    <Skeleton className="h-7 w-full pointer-coarse:h-9" />
+    <div className="space-y-4 px-3">
+      <Skeleton className="h-5 w-24" />
+      <Skeleton className="h-7 w-full pointer-coarse:h-9" />
+    </div>
     {Array.from({ length: 5 }, (_, index) => <div key={index} className="space-y-2 p-3"><Skeleton className="h-4 w-28" /><Skeleton className="h-3 w-full" /><Skeleton className="h-3 w-3/4" /></div>)}
   </div>;
 }

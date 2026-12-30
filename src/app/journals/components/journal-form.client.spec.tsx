@@ -89,4 +89,14 @@ it("keeps save full width on mobile without the redundant section navigation", (
   const save = screen.getByRole("button", { name: "Save" });
   expect(save.classList.contains("w-full")).toBe(true);
   expect(save.classList.contains("md:w-auto")).toBe(true);
+  expect(save.classList.contains("min-w-24")).toBe(false);
+});
+
+it("groups optional activity controls under the same card legend style as check-in", () => {
+  render(<JournalFormClient username="example" sortedAssets={[]} />);
+  const activities = screen.getByRole("group", { name: "Activities" });
+  const checkIn = screen.getByRole("group", { name: "Daily check-in" });
+  expect(activities.querySelector("legend")?.className).toEqual(checkIn.querySelector("legend")?.className);
+  expect(within(activities).getByRole("group", { name: "Body" })).toBeTruthy();
+  expect(within(activities).getByRole("radiogroup", { name: "Cardio" })).toBeTruthy();
 });

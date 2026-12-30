@@ -89,6 +89,7 @@ export const AssetManager: React.FC<{
   shouldShowRecorder?: boolean;
   recorderFirst?: boolean;
   recorderExtras?: React.ReactNode;
+  recorderImportAction?: React.ReactNode;
   shouldShowCaptionField?: boolean;
   shouldHideAddFilesWhenHasAssets?: boolean;
   shouldShowRecorderTranscribeOption?: boolean;
@@ -106,6 +107,7 @@ export const AssetManager: React.FC<{
   shouldShowRecorder = true,
   recorderFirst = false,
   recorderExtras,
+  recorderImportAction,
   shouldShowCaptionField = true,
   shouldHideAddFilesWhenHasAssets = false,
   shouldShowRecorderTranscribeOption = true,
@@ -462,11 +464,15 @@ export const AssetManager: React.FC<{
       shouldShowTranscribeOption={shouldShowRecorderTranscribeOption}
       onRecordingChangeAction={onRecordingChangeAction}
       prominent={recorderFirst}
+      compactActions={recorderFirst ? {
+        importAction: recorderImportAction,
+        onAddFiles: shouldShowAddFilesButton ? onAddFilesClick : undefined,
+      } : undefined}
     />
   );
 
   return (
-    <div className="space-y-4">
+    <div className={recorderFirst ? "space-y-2" : "space-y-4"}>
       {recorderFirst && recorder}
       {recorderFirst && recorderExtras}
       <input
@@ -474,6 +480,7 @@ export const AssetManager: React.FC<{
         type="file"
         accept={accept}
         className="sr-only"
+        tabIndex={recorderFirst ? -1 : undefined}
         onChange={onChange}
         multiple={multiple}
       />
@@ -565,23 +572,25 @@ export const AssetManager: React.FC<{
         }}
       />
 
-      <div className="space-y-2">
-        <div className="flex items-center justify-end gap-2">
-          {!recorderFirst && recorder}
-
-          {shouldShowAddFilesButton && (
-            <Button type="button" variant="outline" onClick={onAddFilesClick}>
-              Add files
-            </Button>
+      {(!recorderFirst || !shouldShowRecorderControl || statusMessage) && (
+        <div className="space-y-2">
+          {(!recorderFirst || !shouldShowRecorderControl) && (
+            <div className="flex items-center justify-end gap-2">
+              {!recorderFirst && recorder}
+              {shouldShowAddFilesButton && (
+                <Button type="button" variant="outline" onClick={onAddFilesClick}>
+                  Add files
+                </Button>
+              )}
+            </div>
+          )}
+          {statusMessage && (
+            <div className="min-h-4 text-right text-xs text-muted-foreground">
+              {statusMessage}
+            </div>
           )}
         </div>
-
-        {statusMessage && (
-          <div className="min-h-4 text-right text-xs text-zinc-600 dark:text-zinc-400">
-            {statusMessage}
-          </div>
-        )}
-      </div>
+      )}
     </div>
   );
 };

@@ -68,20 +68,20 @@ export async function JournalTimeline({ selectedDate, sinceYear, page, q = "", m
 
   return (
     <section aria-label="Journal entries" className="min-w-0 space-y-4">
-      <header className="space-y-2">
+      <header className="space-y-2 px-3">
         <div className="flex items-center justify-between gap-2">
           <Heading level={2}>Entries</Heading>
           <Link href="/journals/new" className={buttonVariants({ variant: "outline" })}>
             <Plus aria-hidden="true" /> New entry
           </Link>
         </div>
-        <div className="flex flex-wrap items-center gap-4">
-          <JournalAnalyticsLink className="px-0" />
-          <JournalAssetsLink className="px-0" />
+        <div className="-ml-2 flex flex-wrap items-center gap-1">
+          <JournalAnalyticsLink />
+          <JournalAssetsLink />
         </div>
       </header>
 
-      <form action="/journals" method="get" className="space-y-2">
+      <form action="/journals" method="get" className="space-y-2 px-3">
         <div className="space-y-1">
           <label htmlFor="journal-search" className="block text-xs font-medium text-muted-foreground">Search by meaning</label>
           <Input id="journal-search" name="q" defaultValue={q} placeholder="A stressful week…" autoComplete="off" />
@@ -98,7 +98,7 @@ export async function JournalTimeline({ selectedDate, sinceYear, page, q = "", m
             <Search aria-hidden="true" /> Search
           </button>
         </div>
-        {q && <Link href={timelineHref({ year, page: 1, q: "" })} className={buttonVariants({ variant: "ghost" })}>Clear search</Link>}
+        {q && <Link href={timelineHref({ year, page: 1, q: "" })} className={cn(buttonVariants({ variant: "ghost" }), "-ml-2")}>Clear search</Link>}
       </form>
 
       {q && <JournalSearchResults q={q} sinceYear={year} matches={matches} />}
