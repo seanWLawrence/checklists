@@ -6,13 +6,12 @@ import { Left } from "purify-ts/Either";
 import { uploadAsset } from "@/lib/upload-asset";
 import { advanceQueuedJournal, type QueuedJournal } from "../lib/journal-audio-outbox";
 import { getQueuedJournals, putQueuedJournal, updateFailedQueuedJournal } from "../lib/journal-audio-storage";
-import { JournalAudioOutboxPreview } from "./journal-audio-outbox.client";
+import { JournalAudioOutbox } from "./journal-audio-outbox.client";
 
 vi.mock("next/navigation", () => ({ useRouter: () => router }));
 vi.mock("@/hooks/use-transcription", () => ({ runTranscription: vi.fn() }));
 vi.mock("@/lib/upload-asset", () => ({ uploadAsset: vi.fn() }));
 vi.mock("../actions/save-queued-journal.action", () => ({ saveQueuedJournalAction: vi.fn() }));
-vi.mock("../lib/journal-audio-preview", () => ({ useJournalAudioPreview: () => "on" }));
 vi.mock("../lib/journal-audio-outbox", () => ({ advanceQueuedJournal: vi.fn() }));
 vi.mock("../lib/journal-audio-storage", () => ({
   getQueuedJournals: vi.fn(),
@@ -50,12 +49,13 @@ afterEach(() => {
   vi.useRealTimers();
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
+  localStorage.clear();
   vi.clearAllMocks();
 });
 
 describe("failed journal upload controls", () => {
   it("asks for confirmation and removes only the failed draft after discarding", async () => {
-    render(<JournalAudioOutboxPreview username="user" />);
+    render(<JournalAudioOutbox username="user" />);
     const discard = await screen.findByRole("button", { name: "Discard failed upload" });
     expect(screen.getAllByRole("button", { name: "Discard failed upload" })).toHaveLength(1);
     fireEvent.click(discard);
@@ -72,7 +72,7 @@ describe("failed journal upload controls", () => {
   it("keeps an actionable failed draft if storage rejects deletion", async () => {
     vi.mocked(window.confirm).mockReturnValue(true);
     vi.mocked(updateFailedQueuedJournal).mockRejectedValue(new Error("Storage unavailable"));
-    render(<JournalAudioOutboxPreview username="user" />);
+    render(<JournalAudioOutbox username="user" />);
     fireEvent.click(await screen.findByRole("button", { name: "Discard failed upload" }));
     expect(await screen.findByText("Couldn’t discard this draft. It’s still on this device.")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Download journal draft" })).toBeTruthy();
@@ -86,7 +86,7 @@ it("dismisses only the save confirmation after six seconds", async () => {
   vi.spyOn(navigator, "onLine", "get").mockReturnValue(true);
   vi.mocked(getQueuedJournals).mockResolvedValueOnce([pending, failed]).mockResolvedValue([failed]);
 
-  await act(async () => { render(<JournalAudioOutboxPreview username="user" />); });
+  await act(async () => { render(<JournalAudioOutbox username="user" />); });
 
   expect(screen.getByText("Journal recording saved.")).toBeTruthy();
   await act(async () => { await vi.advanceTimersByTimeAsync(5_999); });
@@ -98,7 +98,7 @@ it("dismisses only the save confirmation after six seconds", async () => {
 
 it("lets a queued recording resume even when the browser has not reported connectivity", async () => {
   vi.mocked(advanceQueuedJournal).mockResolvedValueOnce(false);
-  render(<JournalAudioOutboxPreview username="user" />);
+  render(<JournalAudioOutbox username="user" />);
   const resume = await screen.findByRole("button", { name: "Resume upload" });
   expect(advanceQueuedJournal).not.toHaveBeenCalled();
   fireEvent.click(resume);
@@ -120,11 +120,19 @@ it("aborts a stalled upload and preserves the original audio with a retry", asyn
     }),
   }) as ReturnType<typeof uploadAsset>);
 
-  await act(async () => { render(<JournalAudioOutboxPreview username="user" />); });
+  await act(async () => { render(<JournalAudioOutbox username="user" />); });
   expect(screen.getByText(/Uploading audio/)).toBeTruthy();
   await act(async () => { await vi.advanceTimersByTimeAsync(180_000); });
   expect(screen.getByText(/Upload timed out/)).toBeTruthy();
   expect(screen.getByRole("button", { name: "Retry" })).toBeTruthy();
   expect(screen.getByRole("button", { name: "Download audio" })).toBeTruthy();
   expect(putQueuedJournal).toHaveBeenCalledWith(expect.objectContaining({ audio: pending.audio }));
+});
+
+it("restores the signed-in user’s queued and failed drafts irrespective of the retired preference", async () => {
+  localStorage.setItem("checklists:journal-audio-preview:user", "paused");
+  render(<JournalAudioOutbox username="user" />);
+  expect(await screen.findByRole("button", { name: "Discard failed upload" })).toBeTruthy();
+  expect(screen.getByRole("button", { name: "Resume upload" })).toBeTruthy();
+  expect(getQueuedJournals).toHaveBeenCalledWith("user");
 });

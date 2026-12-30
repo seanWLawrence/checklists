@@ -6,7 +6,7 @@ import { Button } from "@/components/button";
 import { runTranscription } from "@/hooks/use-transcription";
 import { uploadAsset } from "@/lib/upload-asset";
 import { saveQueuedJournalAction } from "../actions/save-queued-journal.action";
-import { useJournalAudioPreview } from "../lib/journal-audio-preview";
+import { downloadJournalFile } from "../lib/download-journal-file";
 import { advanceQueuedJournal, type QueuedJournal } from "../lib/journal-audio-outbox";
 import { getQueuedJournals, putQueuedJournal, removeQueuedJournal, subscribeToQueuedJournals, updateFailedQueuedJournal } from "../lib/journal-audio-storage";
 
@@ -20,21 +20,7 @@ const errorMessages = {
   error: "Couldn't finish saving the journal. Your audio is still on this device. Tap Retry to try again.",
 };
 
-function download(file: File) {
-  const url = URL.createObjectURL(file);
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = file.name;
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-}
-
-export function JournalAudioOutboxPreview({ username }: { username: string }) {
-  const preview = useJournalAudioPreview(username);
-  return preview === "off" ? null : <JournalAudioOutbox username={username} />;
-}
-
-function JournalAudioOutbox({ username }: { username: string }) {
+export function JournalAudioOutbox({ username }: { username: string }) {
   const router = useRouter();
   const busy = useRef(false);
   const refreshRequested = useRef<"auto" | "manual" | undefined>(undefined);
@@ -70,7 +56,11 @@ function JournalAudioOutbox({ username }: { username: string }) {
   }
 
   useEffect(() => {
-    if (!("indexedDB" in window)) return;
+    try {
+      if (!window.indexedDB) return;
+    } catch {
+      return;
+    }
     let active = true;
 
     async function run(trigger: "auto" | "manual" = "auto") {
@@ -194,7 +184,7 @@ function JournalAudioOutbox({ username }: { username: string }) {
             ? "Audio uploaded. Finishing the journal save when Checklists is open and online."
             : "Audio uploaded. Transcription and saving resume when Checklists is open and online.";
         return (
-          <div key={draft.id} className="max-w-prose space-y-1 rounded border border-zinc-300 p-2">
+          <div key={draft.id} className="max-w-prose space-y-2 rounded-lg bg-card p-3 ring-1 ring-foreground/10">
             <p role="status">
               <strong>{date} journal:</strong>{" "}
               {draft.error ?? waitingMessage}
@@ -206,7 +196,7 @@ function JournalAudioOutbox({ username }: { username: string }) {
                     Retry
                   </Button>
                   <Button variant="ghost" onClick={() => {
-                    download(new File([JSON.stringify({ fields: draft.fields, transcripts: draft.audio.map(({ transcript }) => transcript) }, null, 2)], `journal-${date ?? "draft"}.json`, { type: "application/json" }));
+                    downloadJournalFile(new File([JSON.stringify({ fields: draft.fields, transcripts: draft.audio.map(({ transcript }) => transcript) }, null, 2)], `journal-${date ?? "draft"}.json`, { type: "application/json" }));
                   }}>
                     Download journal draft
                   </Button>
@@ -225,7 +215,7 @@ function JournalAudioOutbox({ username }: { username: string }) {
                 </Button>
               )}
               {draft.audio.map(({file}, index) => (
-                <Button key={index} type="button" variant="ghost" onClick={() => download(file)}>
+                <Button key={index} type="button" variant="ghost" onClick={() => downloadJournalFile(file)}>
                   Download {draft.audio.length === 1 ? "audio" : `audio ${index + 1}`}
                 </Button>
               ))}

@@ -12,7 +12,7 @@ export function Fieldset({
   legendClassName?: string;
 }>) {
   return (
-    <div className={cn("w-full min-w-0 rounded-lg border border-border bg-background p-3 text-foreground", className)}>
+    <div className={cn("w-full min-w-0 rounded-lg bg-card p-3 text-card-foreground ring-1 ring-foreground/10 md:p-4", className)}>
       <FieldSet className="w-full min-w-0 gap-2">
         <FieldLegend className={cn("mb-2 flex max-w-full flex-wrap items-center gap-2 font-semibold", legendClassName)}>
           {legend}

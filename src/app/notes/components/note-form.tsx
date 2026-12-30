@@ -34,9 +34,12 @@ export const NoteForm: React.FC<{
   useUnsavedChangesConfirmation({ formRef, getIsDirty });
 
   return (
-    <div className="space-y-2 max-w-prose md:mx-auto md:max-w-3xl md:space-y-5">
-      <div className="flex space-x-1 items-center">
-        <Heading level={1}>{isEdit ? "Edit" : "New"} note</Heading>
+    <div className="w-full space-y-5 md:mx-auto md:max-w-3xl">
+      <header className="flex items-start justify-between gap-3">
+        <div className="min-w-0 space-y-1">
+          <Heading level={1}>{isEdit ? "Edit" : "New"} note</Heading>
+          <p className="text-sm text-muted-foreground">Capture ideas, references and details.</p>
+        </div>
 
         {isEdit && (
           <MenuButton
@@ -93,16 +96,17 @@ export const NoteForm: React.FC<{
             }
           />
         )}
-      </div>
+      </header>
 
       <form
         ref={formRef}
         action={note ? updateNoteAction : createNoteAction}
-        className="space-y-2"
+        className="space-y-5 rounded-lg bg-card p-4 ring-1 ring-foreground/10 md:p-6"
       >
-        <Label label="Name">
+        <Label label="Name" className="[&>span]:font-medium [&>span]:text-foreground">
           <Input
             ref={nameRef}
+            className="w-full max-w-none"
             type="text"
             name="name"
             min="1"
@@ -122,17 +126,20 @@ export const NoteForm: React.FC<{
           />
         )}
 
-        <Label label="Content">
+        <Label label="Content" className="[&>span]:font-medium [&>span]:text-foreground">
           <Textarea
             name="content"
             defaultValue={note?.content}
             rows={20}
+            className="w-full max-w-none resize-y pointer-fine:md:text-sm/relaxed"
+            aria-describedby="editor-content-help"
             required
             ref={contentRef}
           />
         </Label>
+        <p id="editor-content-help" className="text-xs text-muted-foreground">Markdown is supported.</p>
 
-        <div className="flex justify-end w-full max-w-xl">
+        <div className="flex w-full justify-end">
           <SubmitButton type="submit" variant="primary">
             Save
           </SubmitButton>

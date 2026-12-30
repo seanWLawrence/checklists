@@ -75,12 +75,12 @@ export function MobileNavigation({
               <DrawerDescription>Other sections and settings.</DrawerDescription>
             </DrawerHeader>
             <div className="min-h-0 space-y-2 overflow-y-auto px-4 pt-3 pb-[calc(1rem+env(safe-area-inset-bottom,0px))]">
-              <div className="divide-y divide-border rounded-lg border border-border">
+              <div className="space-y-1">
                 {links.map(({ href, label, Icon }) => (
                   <Link key={href} href={href}
                     aria-current={matches(pathname, href) ? "page" : undefined}
                     onNavigate={() => setOpen(false)}
-                    className="flex min-h-11 items-center gap-3 px-3 text-sm hover:bg-muted">
+                    className="flex min-h-11 items-center gap-3 rounded-md px-3 text-sm hover:bg-muted">
                     <Icon aria-hidden="true" className="size-4 text-muted-foreground" />
                     {label}
                   </Link>

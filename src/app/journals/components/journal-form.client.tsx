@@ -1,12 +1,11 @@
 "use client";
 
-import { useRef, useState, useTransition } from "react";
+import { useRef, useState, useSyncExternalStore, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Slider } from "@/components/ui/slider";
-import { Switch } from "@/components/ui/switch";
 import { Button } from "@/components/button";
 import { putQueuedJournal } from "../lib/journal-audio-storage";
-import { setJournalAudioPreview, useJournalAudioPreview } from "../lib/journal-audio-preview";
+import { downloadJournalFile } from "../lib/download-journal-file";
 import type { QueuedAudio } from "../lib/journal-audio-outbox";
 import { SubmitButton } from "@/components/submit-button";
 import { Heading } from "@/components/heading";
@@ -35,6 +34,16 @@ const DEFAULT_TEMPLATE =
   "\n\n" +
   "## What did I learn?";
 
+const subscribeToAudioCapability = () => () => {};
+const supportsLocalAudioSaves = () => {
+  try {
+    return typeof window !== "undefined" && !!window.indexedDB;
+  } catch {
+    return false;
+  }
+};
+const getServerAudioCapability = () => false;
+
 interface SortedAssetItem extends JournalAsset {
   previewUrl: string;
 }
@@ -45,12 +54,17 @@ export const JournalFormClient: React.FC<{
   username: string;
 }> = ({ journal, sortedAssets, username }) => {
   const router = useRouter();
-  const previewEnabled = useJournalAudioPreview(username) === "enabled";
+  const canQueueAudio = useSyncExternalStore(
+    subscribeToAudioCapability,
+    supportsLocalAudioSaves,
+    getServerAudioCapability,
+  );
   const audioRef = useRef<QueuedAudio[]>([]);
   const committing = useRef(false);
   const importRef = useRef<HTMLInputElement>(null);
   const [audio, setAudio] = useState<QueuedAudio[]>([]);
   const [audioError, setAudioError] = useState("");
+  const [localSaveFailed, setLocalSaveFailed] = useState(false);
   const [savingOnDevice, setSavingOnDevice] = useState(false);
   const [savingToServer, startSavingToServer] = useTransition();
   const [saveError, setSaveError] = useState("");
@@ -60,6 +74,7 @@ export const JournalFormClient: React.FC<{
     audioRef.current = [...audioRef.current, { file, transcriptionMode }];
     setAudio(audioRef.current);
     setAudioError("");
+    setLocalSaveFailed(false);
   };
 
   const removeAudio = (index: number) => {
@@ -73,7 +88,7 @@ export const JournalFormClient: React.FC<{
   const onSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (committing.current || savingToServer) return;
-    if (!previewEnabled && !audioRef.current.length) {
+    if (!canQueueAudio && !audioRef.current.length) {
       if ((isRecording || isTranscribing || isUploading) && !window.confirm("Are you sure?")) return;
     } else if (isRecording) {
       setAudioError("Tap Finish and wait for the recording to appear before saving.");
@@ -120,6 +135,7 @@ export const JournalFormClient: React.FC<{
     committing.current = true;
     setSavingOnDevice(true);
     setAudioError("");
+    setLocalSaveFailed(false);
     void (async () => {
       try {
         await putQueuedJournal({
@@ -132,7 +148,8 @@ export const JournalFormClient: React.FC<{
       } catch {
         committing.current = false;
         setSavingOnDevice(false);
-        setAudioError("Couldn’t save on this device. Keep this page open and try again.");
+        setLocalSaveFailed(true);
+        setAudioError("Couldn’t save on this device. Keep this page open, or download the recording before leaving.");
       }
     })();
   };
@@ -183,21 +200,10 @@ export const JournalFormClient: React.FC<{
           onTranscribingChangeAction={setIsTranscribing}
           onUploadingChangeAction={setIsUploading}
           onRecordingChangeAction={setIsRecording}
-          onRecordedAudioAction={previewEnabled ? addAudio : undefined}
+          onRecordedAudioAction={canQueueAudio ? addAudio : undefined}
           recordingExtras={
-            <div className="space-y-2 border-t border-border pt-3">
-              <label className="flex items-center gap-2 text-sm">
-                <Switch
-                  checked={previewEnabled}
-                  disabled={isRecording || isUploading || isTranscribing || audio.length > 0 || savingOnDevice}
-                  onCheckedChange={(enabled) => {
-                    if (!setJournalAudioPreview(username, enabled)) setAudioError("Audio preview isn’t available on this device.");
-                    else setAudioError("");
-                  }}
-                />
-                Try faster audio saves on this device
-              </label>
-              {(previewEnabled || audio.length > 0) && (
+            <div className="space-y-2">
+              {(canQueueAudio || audio.length > 0) && (
                 <div className="space-y-2">
                   <input
                     ref={importRef}
@@ -225,6 +231,11 @@ export const JournalFormClient: React.FC<{
                   {audio.map(({ file, transcriptionMode }, index) => (
                     <div key={index} className="flex flex-wrap items-center gap-2 text-sm">
                       <span>{file.name} · {transcriptionMode === "auto" ? "Transcribe after save" : "Audio only"}</span>
+                      {localSaveFailed && (
+                        <Button type="button" variant="outline" onClick={() => downloadJournalFile(file)}>
+                          Download audio
+                        </Button>
+                      )}
                       <Button type="button" variant="ghost" disabled={savingOnDevice} onClick={() => removeAudio(index)}>
                         Remove
                       </Button>
@@ -274,7 +285,7 @@ export const JournalFormClient: React.FC<{
                 return (
                   <div
                     key={field.formName}
-                    className="space-y-2 rounded-md border border-border bg-card p-3"
+                    className="space-y-2 py-1"
                   >
                     <p className="text-xs text-zinc-600 dark:text-zinc-300">
                       {field.label}
@@ -321,9 +332,9 @@ export const JournalFormClient: React.FC<{
           </Fieldset>
         ))}
 
-        <div className="sticky bottom-[var(--mobile-nav-clearance)] z-10 flex w-full justify-end border-t border-border bg-background/95 py-2 backdrop-blur">
+        <div className="sticky bottom-[var(--mobile-nav-clearance)] z-10 flex w-full justify-end gap-2 bg-background/95 py-2 backdrop-blur">
           {saveError && <p role="alert" className="text-sm text-rose-600">{saveError}</p>}
-          <SubmitButton type="submit" variant="primary" size="lg" className="min-w-24" disabled={savingOnDevice || savingToServer}>
+          <SubmitButton type="submit" variant="primary" className="min-w-24" disabled={savingOnDevice || savingToServer}>
             {savingOnDevice ? "Saving on device…" : savingToServer ? "Saving…" : "Save"}
           </SubmitButton>
         </div>

@@ -1,0 +1,36 @@
+// @vitest-environment jsdom
+import { cleanup, render, screen } from "@testing-library/react";
+import { afterEach, expect, test } from "vitest";
+import { ApiTokensSkeleton, CollectionSkeleton, EditorSkeleton, JournalCollectionSkeleton } from "./page-skeletons";
+import { TodayJournalCard } from "@/app/journals/components/today-journal-card";
+import { buttonVariants } from "./ui/button";
+
+afterEach(cleanup);
+
+test("displays useful route-specific loading status and responsive collection skeletons", () => {
+  const { container } = render(<CollectionSkeleton title="Checklists" />);
+  expect(screen.getByRole("heading", { name: "Checklists" })).toBeTruthy();
+  expect(screen.getByRole("status").textContent).toContain("Loading checklists");
+  expect(container.querySelector('[class*="xl:grid-cols-3"]')).toBeTruthy();
+  expect(container.querySelectorAll('[data-slot="card"]')).toHaveLength(3);
+});
+
+test("uses the same editor and API token layout widths as the real pages", () => {
+  const { rerender, container } = render(<EditorSkeleton title="Edit note" />);
+  expect(screen.getByRole("heading", { name: "Edit note" })).toBeTruthy();
+  expect(container.querySelector('[class*="md:max-w-3xl"]')).toBeTruthy();
+  rerender(<ApiTokensSkeleton />);
+  expect(screen.getByRole("heading", { name: "API tokens" })).toBeTruthy();
+  expect(container.querySelector('[class*="lg:grid-cols-2"]')).toBeTruthy();
+});
+
+test("keeps journal loading and its real card consistent with the emerald accent and default button", () => {
+  const { rerender, container } = render(<JournalCollectionSkeleton />);
+  expect(screen.getByRole("heading", { name: "Journals" })).toBeTruthy();
+  expect(container.querySelector('[class*="--mobile-accent-bg"]')).toBeTruthy();
+  rerender(<TodayJournalCard />);
+  const link = screen.getByRole("link", { name: "Open today’s journal" });
+  expect(link.classList.contains("h-7")).toBe(true);
+  expect(link.classList.contains("pointer-coarse:h-9")).toBe(true);
+  expect(buttonVariants().includes("h-7")).toBe(true);
+});

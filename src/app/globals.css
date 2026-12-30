@@ -169,13 +169,13 @@
 
 /* Keep the active accent and safe-area clearance consistent across the mobile shell. */
 :root {
-  --mobile-accent-bg: color-mix(in oklch, var(--primary) 10%, var(--background));
+  --mobile-accent-bg: color-mix(in srgb, var(--primary) 10%, var(--background));
   --mobile-accent-fg: var(--primary);
   --mobile-nav-clearance: 0px;
 }
 
 .dark {
-  --mobile-accent-bg: color-mix(in oklch, var(--primary) 55%, var(--background));
+  --mobile-accent-bg: color-mix(in srgb, var(--sidebar-primary) 16%, var(--background));
   --mobile-accent-fg: var(--sidebar-primary);
 }
 

@@ -10,7 +10,7 @@ import { JournalAnalyticsLink } from "./journal-analytics-link";
 import { JournalAssetsLink } from "./journal-assets-link";
 import { TodayJournalLink } from "./today-journal-link";
 import { isAdminUsername } from "@/lib/auth/is-admin-username";
-import { JournalAudioOutboxPreview } from "@/app/journals/components/journal-audio-outbox.client";
+import { JournalAudioOutbox } from "@/app/journals/components/journal-audio-outbox.client";
 import { DesktopNavigation } from "./desktop-navigation";
 import { MobileNavigation } from "./mobile-navigation";
 import { ThemeToggleButton } from "./theme-toggle-button.client";
@@ -137,13 +137,13 @@ const TopNavigation: React.FC<{ getUserFn?: typeof getUser }> = async ({
             <ThemeToggleButton />
           </div>
           <form action={logoutAction} className="px-3">
-            <SubmitButton variant="ghost" size="lg">Sign out</SubmitButton>
+            <SubmitButton variant="ghost">Sign out</SubmitButton>
           </form>
         </MobileNavigation>
       )}
       {userMaybe.map<React.ReactNode>((user) => (
         <div key={user.username} className="mx-auto w-full max-w-[90rem] md:px-3 lg:px-7">
-          <JournalAudioOutboxPreview username={user.username} />
+          <JournalAudioOutbox username={user.username} />
         </div>
       )).orDefault(null)}
     </>

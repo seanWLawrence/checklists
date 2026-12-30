@@ -1,3 +1,4 @@
+import { Card } from "@/components/ui/card";
 import { LinkButton } from "@/components/link-button";
 import { Heading } from "@/components/heading";
 import { Label } from "@/components/label";
@@ -40,7 +41,7 @@ const Notes: React.FC<{
           <div className="flex items-center gap-3 md:justify-between">
             <Heading level={1}>Notes</Heading>
 
-            <LinkButton href="/notes/new" variant="primary" size="lg">
+            <LinkButton href="/notes/new" variant="primary">
               New note
             </LinkButton>
           </div>
@@ -82,10 +83,10 @@ const Notes: React.FC<{
             <p className="text-sm text-muted-foreground">No items.</p>
           )}
 
-          <div className="space-y-1 md:grid md:grid-cols-2 md:items-start md:gap-4 md:space-y-0 lg:gap-5 xl:grid-cols-3">
+          <div className="space-y-3 md:grid md:grid-cols-2 md:items-start md:gap-4 md:space-y-0 lg:gap-5 xl:grid-cols-3">
             {categorizedNotes.map(({ category, items }) => {
               return (
-                <div className="flex min-w-0 flex-col space-y-1 md:rounded-lg md:border md:border-border md:bg-card md:p-5 md:space-y-3" key={category}>
+                <Card size="sm" className="gap-2 px-4 md:min-w-0 md:gap-3 md:p-5" key={category}>
                   <Heading level={3}>{category}</Heading>
 
                   <div className="flex flex-wrap md:flex-col md:gap-1.5">
@@ -94,15 +95,15 @@ const Notes: React.FC<{
                         <LinkButton
                           href={`/notes/${id}`}
                           key={id}
-                          variant="outline"
-                          className="mr-2 mb-2 max-w-full min-w-0 [&>span]:min-w-0 [&>span]:break-words [&>span]:whitespace-normal [&>span]:text-wrap md:mr-0 md:mb-0 md:w-full md:h-auto md:min-h-9 md:justify-start md:py-2"
+                          variant="ghost"
+                          className="mr-2 mb-2 max-w-full min-w-0 h-auto min-h-7 pointer-coarse:min-h-9 bg-muted/60 text-left [&>span]:min-w-0 [&>span]:break-words [&>span]:whitespace-normal [&>span]:text-wrap md:mr-0 md:mb-0 md:w-full md:justify-start md:bg-transparent md:hover:bg-muted"
                         >
                           {name}
                         </LinkButton>
                       );
                     })}
                   </div>
-                </div>
+                </Card>
               );
             })}
           </div>

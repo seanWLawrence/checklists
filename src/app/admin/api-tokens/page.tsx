@@ -34,27 +34,31 @@ const ApiTokensPage: React.FC = async () => {
   const tokens = (await getAllApiTokensForUser({ user }).run()).orDefault([]);
 
   return (
-    <section className="space-y-4">
-      <Heading level={1}>API tokens</Heading>
+    <section className="mx-auto w-full max-w-6xl space-y-5">
+      <header className="space-y-1">
+        <Heading level={1}>API tokens</Heading>
+        <p className="text-sm text-muted-foreground">Manage personal access credentials for shortcuts and integrations.</p>
+      </header>
 
+      <div className="grid gap-5 lg:grid-cols-2 lg:items-start">
       <CreateApiTokenForm />
 
-      <Fieldset legend={`Existing tokens (${tokens.length})`}>
+      <Fieldset legend={`Existing tokens (${tokens.length})`} className="min-w-0 p-4 md:p-5">
         {tokens.length === 0 ? (
-          <p className="text-sm text-zinc-600 dark:text-zinc-300">
+          <p className="text-sm text-muted-foreground">
             No API tokens yet.
           </p>
         ) : (
-          <ul className="space-y-2">
+          <ul className="space-y-5">
             {tokens.map((token) => (
               <li
                 key={token.id}
-                className="rounded border border-zinc-200 dark:border-zinc-700 p-2 space-y-1"
+                className="min-w-0 space-y-2 rounded-lg bg-muted/40 p-3"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div>
-                    <p className="text-sm font-medium">{token.name}</p>
-                    <p className="text-xs text-zinc-600 dark:text-zinc-300">
+                  <div className="min-w-0 flex-1">
+                    <p className="break-words text-sm font-semibold">{token.name}</p>
+                    <p className="break-all font-mono text-xs text-muted-foreground">
                       {token.id}
                     </p>
                   </div>
@@ -67,7 +71,7 @@ const ApiTokensPage: React.FC = async () => {
                   )}
                 </div>
 
-                <p className="text-xs text-zinc-600 dark:text-zinc-300">
+                <p className="text-xs text-muted-foreground">
                   Expires: {token.expiresAtIso.toISOString()}
                 </p>
 
@@ -81,7 +85,7 @@ const ApiTokensPage: React.FC = async () => {
                   {token.scopes.map((scope) => (
                     <span
                       key={scope}
-                      className="rounded-full border border-zinc-300 dark:border-zinc-700 px-2 py-0.5 text-xs"
+                      className="rounded-md bg-background/80 px-2 py-1 text-xs text-muted-foreground"
                     >
                       {scope}
                     </span>
@@ -92,6 +96,7 @@ const ApiTokensPage: React.FC = async () => {
           </ul>
         )}
       </Fieldset>
+      </div>
     </section>
   );
 };

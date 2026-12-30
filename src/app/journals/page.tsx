@@ -59,7 +59,7 @@ const Journals: React.FC<{
         <div className="flex items-center gap-3 md:justify-between">
           <Heading level={1}>Journals</Heading>
 
-          <LinkButton href="/journals/new" variant="primary" size="lg">
+          <LinkButton href="/journals/new" variant="primary">
               New entry
             </LinkButton>
         </div>
@@ -67,8 +67,8 @@ const Journals: React.FC<{
         {!q && <TodayJournalCard />}
 
         <div className="flex flex-wrap gap-2 md:hidden">
-          <JournalAnalyticsLink size="lg" />
-          <JournalAssetsLink size="lg" />
+          <JournalAnalyticsLink />
+          <JournalAssetsLink />
         </div>
 
         <form
@@ -152,8 +152,8 @@ const Journals: React.FC<{
                                 <LinkButton
                                   href={`/journals/${createdAtLocal}`}
                                   key={createdAtLocal}
-                                  variant="outline"
-                                  className="mr-2 mb-2"
+                                  variant="ghost"
+                                  className="mr-2 mb-2 bg-muted/60 md:bg-transparent md:hover:bg-muted"
                                 >
                                   {prettyDate(createdAtLocal, {
                                     withYear: false,

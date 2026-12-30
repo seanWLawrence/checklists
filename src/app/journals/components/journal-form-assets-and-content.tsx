@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useMemo, useState } from "react";
+import { Button } from "@/components/button";
 import { Textarea } from "@/components/textarea";
 import { Label } from "@/components/label";
 import { Fieldset } from "@/components/fieldset";
@@ -95,15 +96,15 @@ export const JournalFormAssetsAndContent: React.FC<{
           <div className="flex items-center gap-2">
             <span>Content</span>
 
-            <button
+            <Button
               type="button"
-              className="text-xs font-medium text-zinc-700 underline-offset-2 hover:underline dark:text-zinc-300"
+              variant="ghost"
               aria-expanded={isContentExpanded}
               aria-controls={contentTextareaId}
               onClick={() => setIsContentExpanded((current) => !current)}
             >
               {isContentExpanded ? "Collapse" : "Expand"}
-            </button>
+            </Button>
           </div>
         }
       >

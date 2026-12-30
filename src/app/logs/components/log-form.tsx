@@ -31,11 +31,9 @@ const AudioRecorderInput = dynamic(
 type RecordingTranscriptionMode = "auto" | "skip";
 
 const MARKDOWN_BLOCK_BUTTONS: { label: string; variant: BlockVariant }[] = [
-  { label: "Short", variant: "shortMarkdown" },
-  { label: "Long", variant: "longMarkdown" },
+  { label: "Short text", variant: "shortMarkdown" },
+  { label: "Long text", variant: "longMarkdown" },
 ];
-
-const BUTTON_CLASS = "text-xs py-1 px-2";
 
 export const LogForm: React.FC<{
   log?: Log;
@@ -276,9 +274,12 @@ export const LogForm: React.FC<{
   };
 
   return (
-    <div className="space-y-2 max-w-prose md:mx-auto md:max-w-3xl md:space-y-5">
-      <div className="flex space-x-1 items-center">
-        <Heading level={1}>{isEdit ? "Edit" : "New"} log</Heading>
+    <div className="w-full space-y-5 md:mx-auto md:max-w-3xl">
+      <header className="flex items-start justify-between gap-3">
+        <div className="min-w-0 space-y-1">
+          <Heading level={1}>{isEdit ? "Edit" : "New"} log</Heading>
+          <p className="text-sm text-muted-foreground">Combine text, recordings and files in one log.</p>
+        </div>
 
         {isEdit && (
           <MenuButton
@@ -314,14 +315,14 @@ export const LogForm: React.FC<{
             }
           />
         )}
-      </div>
+      </header>
 
       <form
         ref={formRef}
         action={isEdit ? updateLogAction : createLogAction}
-        className="space-y-3"
+        className="space-y-5"
       >
-        <Label label="Name">
+        <Label label="Name" className="[&>span]:font-medium [&>span]:text-foreground">
           <Input
             ref={nameRef}
             type="text"
@@ -348,10 +349,11 @@ export const LogForm: React.FC<{
         )}
 
         {blocks.length > 0 && (
-          <div className="space-y-1.5">
+          <div className="space-y-3">
             {blocks.map((block, blockIndex) => (
-              <div key={blockIndex} className="space-y-0.5">
-                <div className="flex items-center justify-end gap-2 text-xs text-zinc-900 dark:text-zinc-100">
+              <div key={blockIndex} className="min-w-0 space-y-3 rounded-lg bg-card p-3 ring-1 ring-foreground/10 md:p-4">
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
+                  <span className="font-medium">Block {blockIndex + 1} · {block.variant === "asset" ? "Media" : block.variant === "shortMarkdown" ? "Short text" : "Long text"}</span>
                   <div className="flex items-center justify-end gap-2">
                     <Button
                       type="button"
@@ -486,14 +488,15 @@ export const LogForm: React.FC<{
           onChange={onTranscriptionFileSelected}
         />
 
-        <div className="space-y-2">
-          <div className="flex flex-wrap gap-2 items-center justify-end">
+        <div className="space-y-4">
+          <section className="space-y-2 rounded-lg bg-card p-3 ring-1 ring-foreground/10 md:p-4" aria-label="Add content">
+            <p className="text-sm font-medium">Add content</p>
+          <div className="flex flex-wrap items-center gap-2">
             {MARKDOWN_BLOCK_BUTTONS.map(({ label, variant }) => (
               <Button
                 key={variant}
                 type="button"
                 variant="outline"
-                className={BUTTON_CLASS}
                 onClick={() => addMarkdownBlock({ variant })}
               >
                 {label}
@@ -513,13 +516,11 @@ export const LogForm: React.FC<{
               }}
               shouldShowTranscribeOption
               shouldShowRecordOnlyOption={false}
-              buttonClassName={BUTTON_CLASS}
             />
 
             <Button
               type="button"
               variant="outline"
-              className={BUTTON_CLASS}
               disabled={isUploading}
               onClick={() => transcriptionInputRef.current?.click()}
             >
@@ -529,7 +530,6 @@ export const LogForm: React.FC<{
             <Button
               type="button"
               variant="outline"
-              className={BUTTON_CLASS}
               disabled={isUploading}
               onClick={() => fileInputRef.current?.click()}
             >
@@ -537,11 +537,11 @@ export const LogForm: React.FC<{
             </Button>
           </div>
 
+          </section>
           <div className="flex items-center justify-end gap-2">
             <SubmitButton
               type="submit"
               variant="primary"
-              className={BUTTON_CLASS}
               disabled={isUploading || isTranscribing}
             >
               {isTranscribing ? "Transcribing..." : "Save"}

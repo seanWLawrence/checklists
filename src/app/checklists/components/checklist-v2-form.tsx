@@ -53,9 +53,12 @@ export const ChecklistV2Form: React.FC<{
   useUnsavedChangesConfirmation({ formRef, getIsDirty });
 
   return (
-    <div className="space-y-2 max-w-prose md:mx-auto md:max-w-3xl md:space-y-5">
-      <div className="flex space-x-1 items-center">
-        <Heading level={1}>{isEdit ? "Edit" : "New"} checklist</Heading>
+    <div className="w-full space-y-5 md:mx-auto md:max-w-3xl">
+      <header className="flex items-start justify-between gap-3">
+        <div className="min-w-0 space-y-1">
+          <Heading level={1}>{isEdit ? "Edit" : "New"} checklist</Heading>
+          <p className="text-sm text-muted-foreground">Organize tasks into sections and contexts.</p>
+        </div>
 
         {isEdit && (
           <MenuButton
@@ -193,16 +196,16 @@ export const ChecklistV2Form: React.FC<{
             }
           />
         )}
-      </div>
+      </header>
 
       {shareState.error && (
-        <p className="text-xs text-red-800">{shareState.error}</p>
+        <p role="alert" className="rounded-md bg-destructive/10 p-3 text-sm text-destructive">{shareState.error}</p>
       )}
 
       {shareState.url && (
-        <div className="flex items-end space-x-2">
-          <Label label="Share link (expires in 1 day)" className="flex-1">
-            <Input value={shareState.url} readOnly className="bg-zinc-100" />
+        <div className="flex flex-wrap items-end gap-3 rounded-lg bg-card p-4 ring-1 ring-foreground/10">
+          <Label label="Share link (expires in 1 day)" className="min-w-0 flex-1">
+            <Input value={shareState.url} readOnly className="w-full max-w-none bg-muted" />
           </Label>
           <Button
             type="button"
@@ -222,11 +225,12 @@ export const ChecklistV2Form: React.FC<{
       <form
         ref={formRef}
         action={checklist ? updateChecklistV2Action : createChecklistV2Action}
-        className="space-y-2"
+        className="space-y-5 rounded-lg bg-card p-4 ring-1 ring-foreground/10 md:p-6"
       >
-        <Label label="Name">
+        <Label label="Name" className="[&>span]:font-medium [&>span]:text-foreground">
           <Input
             ref={nameRef}
+            className="w-full max-w-none"
             type="text"
             name="name"
             min="1"
@@ -246,17 +250,20 @@ export const ChecklistV2Form: React.FC<{
           />
         )}
 
-        <Label label="Content">
+        <Label label="Content" className="[&>span]:font-medium [&>span]:text-foreground">
           <Textarea
             name="content"
             defaultValue={checklist?.content}
             rows={20}
+            className="w-full max-w-none resize-y pointer-fine:md:text-sm/relaxed"
+            aria-describedby="editor-content-help"
             required
             ref={contentRef}
           />
         </Label>
+        <p id="editor-content-help" className="text-xs text-muted-foreground">Start each section with a heading, list tasks on separate lines, and leave a blank line between sections.</p>
 
-        <div className="flex justify-end w-full max-w-xl">
+        <div className="flex w-full justify-end">
           <SubmitButton type="submit" variant="primary">
             Save
           </SubmitButton>

@@ -22,7 +22,7 @@ const ChecklistsV2: React.FC = async () => {
           <div className="flex items-center gap-3 md:justify-between">
             <Heading level={1}>Checklists</Heading>
 
-            <LinkButton href="/checklists/new" variant="primary" size="lg">
+            <LinkButton href="/checklists/new" variant="primary">
               New checklist
             </LinkButton>
           </div>
@@ -43,8 +43,8 @@ const ChecklistsV2: React.FC = async () => {
                         <LinkButton
                           href={`/checklists/${id}`}
                           key={id}
-                          variant="outline"
-                          className="mr-2 mb-2 max-w-full min-w-0 [&>span]:min-w-0 [&>span]:break-words [&>span]:whitespace-normal [&>span]:text-wrap md:mr-0 md:mb-0 md:w-full md:h-auto md:min-h-9 md:justify-start md:py-2"
+                          variant="ghost"
+                          className="mr-2 mb-2 max-w-full min-w-0 h-auto min-h-7 pointer-coarse:min-h-9 bg-muted/60 text-left [&>span]:min-w-0 [&>span]:break-words [&>span]:whitespace-normal [&>span]:text-wrap md:mr-0 md:mb-0 md:w-full md:justify-start md:bg-transparent md:hover:bg-muted"
                         >
                           {name}
                         </LinkButton>

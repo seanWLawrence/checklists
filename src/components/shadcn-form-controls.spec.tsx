@@ -79,7 +79,7 @@ describe("shadcn UI SDK controls", () => {
         onSubmit(new FormData(event.currentTarget).getAll("ratingMood"));
       }}>
         <Slider label="Mood" name="ratingMood" defaultValue={3} required />
-        <SubmitButton size="lg">Save rating</SubmitButton>
+        <SubmitButton>Save rating</SubmitButton>
       </form>,
     );
     const slider = screen.getByRole<HTMLInputElement>("slider", { name: "Mood" });
@@ -100,7 +100,7 @@ describe("shadcn UI SDK controls", () => {
     expect(slider.value).toBe("2");
   });
 
-  it("exposes the media opt-in as a labeled switch without submitting a form", () => {
+  it("exposes a labeled switch without submitting a form", () => {
     const onSubmit = vi.fn();
     function Preview() {
       const [enabled, setEnabled] = useState(false);
@@ -108,16 +108,16 @@ describe("shadcn UI SDK controls", () => {
         <form onSubmit={onSubmit}>
           <label>
             <Switch checked={enabled} onCheckedChange={setEnabled} />
-            Try faster audio saves on this device
+            Show extra controls
           </label>
-          {enabled && <Button>Import audio to transcribe</Button>}
+          {enabled && <Button>Extra action</Button>}
         </form>
       );
     }
     render(<Preview />);
-    expect(screen.queryByRole("button", { name: "Import audio to transcribe" })).toBeNull();
-    fireEvent.click(screen.getByRole("switch", { name: "Try faster audio saves on this device" }));
-    expect(screen.getByRole("button", { name: "Import audio to transcribe" })).toBeDefined();
+    expect(screen.queryByRole("button", { name: "Extra action" })).toBeNull();
+    fireEvent.click(screen.getByRole("switch", { name: "Show extra controls" }));
+    expect(screen.getByRole("button", { name: "Extra action" })).toBeDefined();
     expect(onSubmit).not.toHaveBeenCalled();
   });
 

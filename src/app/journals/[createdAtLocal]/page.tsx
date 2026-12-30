@@ -251,7 +251,7 @@ const Journal: React.FC<{ params: Params }> = async (props) => {
                     {items.map((item) => (
                       <li
                         key={item.key}
-                        className="rounded-full border border-zinc-200 px-3 py-1.5 text-sm text-zinc-900 dark:border-zinc-800 dark:text-zinc-100"
+                        className="rounded-md bg-muted px-3 py-1.5 text-sm text-foreground"
                       >
                         {item.label}
                       </li>
@@ -295,7 +295,7 @@ const Journal: React.FC<{ params: Params }> = async (props) => {
                       {items.map((item) => (
                         <li
                           key={item.key}
-                          className="rounded-full border border-zinc-200 px-3 py-1.5 text-sm text-zinc-900 dark:border-zinc-800 dark:text-zinc-100"
+                          className="rounded-md bg-muted px-3 py-1.5 text-sm text-foreground"
                         >
                           {item.label}
                         </li>
@@ -337,7 +337,7 @@ const Journal: React.FC<{ params: Params }> = async (props) => {
                     View raw transcription
                   </summary>
 
-                  <pre className="mt-2 whitespace-pre-wrap break-words rounded border border-zinc-200 dark:border-zinc-700 p-2 text-xs bg-zinc-50 dark:bg-zinc-900/50">
+                  <pre className="mt-2 whitespace-pre-wrap break-words rounded-md p-2 text-xs bg-muted/50">
                     {journal.entry.transcriptionRaw}
                   </pre>
                 </details>
@@ -351,7 +351,7 @@ const Journal: React.FC<{ params: Params }> = async (props) => {
                       {asset.filename} metadata
                     </summary>
 
-                    <pre className="mt-2 whitespace-pre-wrap break-words rounded border border-zinc-200 dark:border-zinc-700 p-2 text-xs bg-zinc-50 dark:bg-zinc-900/50">
+                    <pre className="mt-2 whitespace-pre-wrap break-words rounded-md p-2 text-xs bg-muted/50">
                       {JSON.stringify(asset.transcriptionMetadata, null, 2)}
                     </pre>
                   </details>
