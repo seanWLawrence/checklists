@@ -17,7 +17,6 @@ import { JournalsYearRedirect } from "./components/journals-year-redirect";
 import { TodayJournalCard } from "./components/today-journal-card";
 import { JournalSearchResults } from "./components/journal-search-results";
 import { searchJournalsSemantic } from "./lib/search-journals-semantic.lib";
-import Link from "next/link";
 
 export const dynamic = "force-dynamic";
 
@@ -56,27 +55,24 @@ const Journals: React.FC<{
         : [];
 
     return (
-      <main className="space-y-4">
-        <div className="flex space-x-2 items-center">
+      <main className="space-y-4 md:space-y-6">
+        <div className="flex items-center gap-3 md:justify-between">
           <Heading level={1}>Journals</Heading>
 
-          <Link
-            className="underline underline-offset-2 text-xs"
-            href={"/journals/new"}
-          >
-            Create
-          </Link>
+          <LinkButton href="/journals/new" variant="primary" size="lg">
+              New entry
+            </LinkButton>
         </div>
 
         {!q && <TodayJournalCard />}
 
         <div className="flex flex-wrap gap-2 md:hidden">
-          <JournalAnalyticsLink className="h-11" />
-          <JournalAssetsLink className="h-11" />
+          <JournalAnalyticsLink size="lg" />
+          <JournalAssetsLink size="lg" />
         </div>
 
         <form
-          className="space-y-2"
+          className="space-y-2 md:max-w-2xl"
           action={async (formData) => {
             "use server";
             const searchText = formData.get("q");
@@ -138,10 +134,13 @@ const Journals: React.FC<{
                 <section key={year} className="space-y-4">
                   <Heading level={2}>{year}</Heading>
 
-                  <div className="space-y-1">
+                  <div className="space-y-1 md:grid md:grid-cols-2 md:items-start md:gap-4 md:space-y-0 lg:gap-5 xl:grid-cols-3">
                     {groupedMonths.map(([month, createdAtLocals], index) => {
                       return (
-                        <div key={month}>
+                        <div key={month} className="md:rounded-lg md:border md:border-border md:bg-card md:p-4">
+                          <Heading level={3} className="hidden md:mb-3 md:block">
+                            {new Intl.DateTimeFormat("en-US", { month: "long", timeZone: "UTC" }).format(new Date(Date.UTC(Number(year), Number(month) - 1, 1)))}
+                          </Heading>
                           <div className="flex flex-wrap">
                             {[...(createdAtLocals as CreatedAtLocal[])]
                               .sort(
@@ -164,7 +163,7 @@ const Journals: React.FC<{
                           </div>
 
                           {hasMoreThanOneMonth && index < lastMonthIndex && (
-                            <hr className="border-t-2 border-t-zinc-300 mt-2 mb-4 max-w-10" />
+                            <hr className="border-t-2 border-t-zinc-300 mt-2 mb-4 max-w-10 md:hidden" />
                           )}
                         </div>
                       );

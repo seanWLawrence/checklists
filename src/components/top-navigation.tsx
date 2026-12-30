@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Ellipsis } from "lucide-react";
 
 import { LinkButton } from "./link-button";
 import { MenuButton } from "./menu-button";
@@ -10,6 +11,7 @@ import { JournalAssetsLink } from "./journal-assets-link";
 import { TodayJournalLink } from "./today-journal-link";
 import { isAdminUsername } from "@/lib/auth/is-admin-username";
 import { JournalAudioOutboxPreview } from "@/app/journals/components/journal-audio-outbox.client";
+import { DesktopNavigation } from "./desktop-navigation";
 import { MobileNavigation } from "./mobile-navigation";
 import { ThemeToggleButton } from "./theme-toggle-button.client";
 
@@ -23,15 +25,19 @@ const TopNavigation: React.FC<{ getUserFn?: typeof getUser }> = async ({
 
   return (
     <>
-      <nav className="py-2 px-5 flex space-x-1 items-center w-full">
-        <Link href="/" aria-label="Home" className="font-bold text-inherit">
+      <header className="md:sticky md:top-0 md:z-20 md:border-b md:border-border md:bg-background/95 md:backdrop-blur-md">
+      <nav aria-label="Main navigation" className="mx-auto flex w-full max-w-[90rem] items-center gap-1 px-5 py-2 md:gap-4 md:px-8 lg:px-12">
+        <Link href="/" aria-label="Home" className="font-bold text-inherit md:mr-4 md:text-lg">
           SL
         </Link>
 
+        {userMaybe.isJust() && <DesktopNavigation />}
         {userMaybe.isJust() && (
           <MenuButton
-            aria-label="App navigation"
-            className="hidden md:inline-flex"
+            aria-label="Quick actions and settings"
+            icon={<Ellipsis aria-hidden="true" />}
+            variant="outline"
+            className="hidden md:ml-auto md:inline-flex"
             menu={
               <div
                 className="flex flex-col space-y-2"
@@ -123,6 +129,7 @@ const TopNavigation: React.FC<{ getUserFn?: typeof getUser }> = async ({
           ></MenuButton>
         )}
       </nav>
+      </header>
       {userMaybe.isJust() && (
         <MobileNavigation canAccessAdmin={canAccessAdmin}>
           <div className="flex min-h-11 items-center justify-between gap-3 px-3">
@@ -130,11 +137,15 @@ const TopNavigation: React.FC<{ getUserFn?: typeof getUser }> = async ({
             <ThemeToggleButton />
           </div>
           <form action={logoutAction} className="px-3">
-            <SubmitButton variant="ghost" className="h-11">Sign out</SubmitButton>
+            <SubmitButton variant="ghost" size="lg">Sign out</SubmitButton>
           </form>
         </MobileNavigation>
       )}
-      {userMaybe.map<React.ReactNode>((user) => <JournalAudioOutboxPreview key={user.username} username={user.username} />).orDefault(null)}
+      {userMaybe.map<React.ReactNode>((user) => (
+        <div key={user.username} className="mx-auto w-full max-w-[90rem] md:px-3 lg:px-7">
+          <JournalAudioOutboxPreview username={user.username} />
+        </div>
+      )).orDefault(null)}
     </>
   );
 };

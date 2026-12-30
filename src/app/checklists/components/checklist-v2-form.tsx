@@ -53,7 +53,7 @@ export const ChecklistV2Form: React.FC<{
   useUnsavedChangesConfirmation({ formRef, getIsDirty });
 
   return (
-    <div className="space-y-2 max-w-prose">
+    <div className="space-y-2 max-w-prose md:mx-auto md:max-w-3xl md:space-y-5">
       <div className="flex space-x-1 items-center">
         <Heading level={1}>{isEdit ? "Edit" : "New"} checklist</Heading>
 

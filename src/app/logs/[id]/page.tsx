@@ -26,7 +26,7 @@ const LogPage: React.FC<{ params: Params }> = async ({ params }) => {
     );
 
     return (
-      <main className="space-y-3 max-w-prose">
+      <main className="space-y-3 max-w-prose md:mx-auto md:max-w-3xl md:space-y-5">
         <div className="flex flex-col space-y-1 pb-4">
           <div className="flex space-x-2 items-center">
             <Heading level={1}>{log.name}</Heading>

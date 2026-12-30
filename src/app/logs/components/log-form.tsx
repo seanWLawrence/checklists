@@ -276,7 +276,7 @@ export const LogForm: React.FC<{
   };
 
   return (
-    <div className="space-y-2 max-w-prose">
+    <div className="space-y-2 max-w-prose md:mx-auto md:max-w-3xl md:space-y-5">
       <div className="flex space-x-1 items-center">
         <Heading level={1}>{isEdit ? "Edit" : "New"} log</Heading>
 

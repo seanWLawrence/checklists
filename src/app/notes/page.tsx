@@ -6,7 +6,6 @@ import { SubmitButton } from "@/components/submit-button";
 
 import { EitherAsync } from "purify-ts/EitherAsync";
 import { getAllNotes } from "./model/get-all-notes.model";
-import Link from "next/link";
 import { redirect } from "next/navigation";
 import { groupItemsByNameCategory } from "@/lib/group-items-by-name-category";
 
@@ -37,16 +36,13 @@ const Notes: React.FC<{
 
     return (
       <main>
-        <section className="space-y-3">
-          <div className="flex space-x-2 items-center">
+        <section className="space-y-3 md:space-y-5">
+          <div className="flex items-center gap-3 md:justify-between">
             <Heading level={1}>Notes</Heading>
 
-            <Link
-              className="underline underline-offset-2 text-xs"
-              href={"/notes/new"}
-            >
-              Create
-            </Link>
+            <LinkButton href="/notes/new" variant="primary" size="lg">
+              New note
+            </LinkButton>
           </div>
 
           <form
@@ -67,14 +63,14 @@ const Notes: React.FC<{
               );
             }}
           >
-            <div className="flex max-w-fit items-end space-x-2">
+            <div className="flex w-full max-w-xl items-end gap-2">
               <Label label="Search notes">
                 <Input
                   name="q"
                   defaultValue={q}
                   placeholder="Search by note name"
                   autoComplete="off"
-                  className="min-w-64"
+                  className="min-w-0"
                 />
               </Label>
 
@@ -83,23 +79,23 @@ const Notes: React.FC<{
           </form>
 
           {!categorizedNotes.length && (
-            <p className="text-sm text-zinc-700">No items.</p>
+            <p className="text-sm text-muted-foreground">No items.</p>
           )}
 
-          <div className="space-y-1">
+          <div className="space-y-1 md:grid md:grid-cols-2 md:items-start md:gap-4 md:space-y-0 lg:gap-5 xl:grid-cols-3">
             {categorizedNotes.map(({ category, items }) => {
               return (
-                <div className="flex flex-col space-y-1" key={category}>
+                <div className="flex min-w-0 flex-col space-y-1 md:rounded-lg md:border md:border-border md:bg-card md:p-5 md:space-y-3" key={category}>
                   <Heading level={3}>{category}</Heading>
 
-                  <div className="flex flex-wrap">
+                  <div className="flex flex-wrap md:flex-col md:gap-1.5">
                     {items.map(({ id, name }) => {
                       return (
                         <LinkButton
                           href={`/notes/${id}`}
                           key={id}
                           variant="outline"
-                          className="mr-2 mb-2"
+                          className="mr-2 mb-2 max-w-full min-w-0 [&>span]:min-w-0 [&>span]:break-words [&>span]:whitespace-normal [&>span]:text-wrap md:mr-0 md:mb-0 md:w-full md:h-auto md:min-h-9 md:justify-start md:py-2"
                         >
                           {name}
                         </LinkButton>

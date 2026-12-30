@@ -4,7 +4,6 @@ import { Heading } from "@/components/heading";
 
 import { EitherAsync } from "purify-ts/EitherAsync";
 import { getAllChecklistsV2 } from "./model/get-all-checklists-v2.model";
-import Link from "next/link";
 import { groupItemsByNameCategory } from "@/lib/group-items-by-name-category";
 
 export const dynamic = "force-dynamic";
@@ -19,36 +18,33 @@ const ChecklistsV2: React.FC = async () => {
 
     return (
       <main className="space-y-6">
-        <section className="space-y-3">
-          <div className="flex space-x-2 items-center">
+        <section className="space-y-3 md:space-y-5">
+          <div className="flex items-center gap-3 md:justify-between">
             <Heading level={1}>Checklists</Heading>
 
-            <Link
-              className="underline underline-offset-2 text-xs"
-              href={"/checklists/new"}
-            >
-              Create
-            </Link>
+            <LinkButton href="/checklists/new" variant="primary" size="lg">
+              New checklist
+            </LinkButton>
           </div>
 
           {!categorizedChecklists.length && (
-            <p className="text-sm text-zinc-700">No items.</p>
+            <p className="text-sm text-muted-foreground">No items.</p>
           )}
 
-          <div className="space-y-3">
+          <div className="space-y-3 md:grid md:grid-cols-2 md:items-start md:gap-4 md:space-y-0 lg:gap-5 xl:grid-cols-3">
             {categorizedChecklists.map(({ category, items }) => {
               return (
-                <Card size="sm" className="gap-2 px-4" key={category}>
+                <Card size="sm" className="gap-2 px-4 md:min-w-0 md:gap-3 md:p-5" key={category}>
                   <Heading level={3}>{category}</Heading>
 
-                  <div className="flex flex-wrap" key={category}>
+                  <div className="flex flex-wrap md:flex-col md:gap-1.5" key={category}>
                     {items.map(({ id, name }) => {
                       return (
                         <LinkButton
                           href={`/checklists/${id}`}
                           key={id}
                           variant="outline"
-                          className="mr-2 mb-2"
+                          className="mr-2 mb-2 max-w-full min-w-0 [&>span]:min-w-0 [&>span]:break-words [&>span]:whitespace-normal [&>span]:text-wrap md:mr-0 md:mb-0 md:w-full md:h-auto md:min-h-9 md:justify-start md:py-2"
                         >
                           {name}
                         </LinkButton>

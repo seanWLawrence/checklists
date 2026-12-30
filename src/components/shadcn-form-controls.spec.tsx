@@ -10,6 +10,7 @@ import { Label } from "./label";
 import { MenuButton } from "./menu-button";
 import { SubmitButton } from "./submit-button";
 import { Textarea } from "./textarea";
+import { Slider } from "./ui/slider";
 import { Switch } from "./ui/switch";
 import { useState } from "react";
 
@@ -68,6 +69,35 @@ describe("shadcn UI SDK controls", () => {
     expect(ratings.firstElementChild?.tagName).toBe("LEGEND");
     expect(ratings.parentElement?.classList.contains("test-card")).toBe(true);
     expect(ratings.contains(screen.getByRole("slider", { name: "Mood" }))).toBe(true);
+  });
+
+  it("renders a keyboard-adjustable named slider with one submit value", () => {
+    const onSubmit = vi.fn();
+    render(
+      <form onSubmit={(event) => {
+        event.preventDefault();
+        onSubmit(new FormData(event.currentTarget).getAll("ratingMood"));
+      }}>
+        <Slider label="Mood" name="ratingMood" defaultValue={3} required />
+        <SubmitButton size="lg">Save rating</SubmitButton>
+      </form>,
+    );
+    const slider = screen.getByRole<HTMLInputElement>("slider", { name: "Mood" });
+    fireEvent.keyDown(slider, { key: "ArrowRight" });
+    fireEvent.keyUp(slider, { key: "ArrowRight" });
+    expect(slider.value).toBe("4");
+    expect(slider.parentElement?.classList.contains("start-[25%]")).toBe(true);
+    fireEvent.click(screen.getByRole("button", { name: "Save rating" }));
+    expect(onSubmit).toHaveBeenLastCalledWith(["4"]);
+  });
+
+  it("keeps journal detail sliders read-only and exposes their rating", () => {
+    render(<Slider label="Energy" value={2} readOnly />);
+    const slider = screen.getByRole<HTMLInputElement>("slider", { name: "Energy" });
+    expect(slider.getAttribute("aria-readonly")).toBe("true");
+    fireEvent.keyDown(slider, { key: "End" });
+    fireEvent.input(slider, { target: { value: "5" } });
+    expect(slider.value).toBe("2");
   });
 
   it("exposes the media opt-in as a labeled switch without submitting a form", () => {

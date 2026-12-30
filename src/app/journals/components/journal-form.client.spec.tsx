@@ -39,3 +39,19 @@ it("navigates to the saved journal on success", async () => {
   fireEvent.submit(textArea.form!);
   await waitFor(() => expect(router.push).toHaveBeenCalledWith("/journals/2026-12-20"));
 });
+
+
+it("submits edited and untouched Mira rating sliders under the original form names", async () => {
+  vi.mocked(createJournalAction).mockResolvedValue({ date: "2026-12-20" });
+  render(<JournalFormClient username="example" sortedAssets={[]} />);
+  const mood = screen.getByRole<HTMLInputElement>("slider", { name: "Mood (low to high)" });
+  expect(mood.value).toBe("3");
+  fireEvent.input(mood, { target: { value: "5" } });
+  const textArea = screen.getByRole<HTMLTextAreaElement>("textbox", { name: "Journal text" });
+  fireEvent.submit(textArea.form!);
+  await waitFor(() => expect(router.push).toHaveBeenCalledWith("/journals/2026-12-20"));
+  const data = vi.mocked(createJournalAction).mock.calls[0]?.[0];
+  expect(data?.getAll("ratingMood")).toEqual(["5"]);
+  expect(data?.getAll("ratingEnergy")).toEqual(["3"]);
+  expect(data?.getAll("ratingProductivity")).toEqual(["3"]);
+});

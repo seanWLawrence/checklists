@@ -4,7 +4,7 @@ import Link from "next/link";
 
 import { Heading } from "@/components/heading";
 import { CreatedAtLocal } from "../journal.types";
-import { Label } from "@/components/label";
+import { Slider } from "@/components/ui/slider";
 import { groupJournalContentSections } from "./group-journal-content-sections";
 import { getJournal } from "../model/get-journal.model";
 import { prettyDate } from "../lib/pretty-date.lib";
@@ -12,7 +12,7 @@ import { RelativeTime } from "@/components/relative-time";
 import { AssetList } from "@/components/asset-list";
 import { Fieldset } from "@/components/fieldset";
 import { getPresignedGetObjectUrl } from "@/lib/aws/s3/get-presigned-get-object-url";
-import { getJournalCheckInDisplayGroups } from "../lib/journal-check-in";
+import { getJournalCheckInDisplayGroups, JOURNAL_RATING_FIELDS } from "../lib/journal-check-in";
 import { getJournalAssetResponseContentType } from "../lib/get-journal-asset-response-content-type.lib";
 import { LinkButton } from "@/components/link-button";
 import { getSentimentValenceInfo } from "../lib/get-sentiment-valence-info.lib";
@@ -141,7 +141,7 @@ const Journal: React.FC<{ params: Params }> = async (props) => {
     );
 
     return (
-      <main className="space-y-2 max-w-prose">
+      <main className="space-y-2 max-w-prose md:mx-auto md:max-w-3xl md:space-y-5">
         <div className="flex flex-col space-y-1 pb-4">
           <div className="flex space-x-2 items-center">
             <Heading level={1}>{prettyDate(journal.createdAtLocal)}</Heading>
@@ -207,38 +207,17 @@ const Journal: React.FC<{ params: Params }> = async (props) => {
         </Fieldset>
 
         <Fieldset legend="Ratings">
-          <Label label="Energy (low to high)">
-            <input
-              type="range"
-              readOnly
-              value={journal.checkIn.ratings?.energy}
-              min="1"
-              max="5"
-              className="accent-blue-500"
-            />
-          </Label>
-
-          <Label label="Mood (low to high)">
-            <input
-              type="range"
-              value={journal.checkIn.ratings?.mood}
-              readOnly
-              min="1"
-              max="5"
-              className="accent-blue-500"
-            />
-          </Label>
-
-          <Label label="Productivity (low to high)">
-            <input
-              type="range"
-              value={journal.checkIn.ratings?.productivity}
-              readOnly
-              min="1"
-              max="5"
-              className="accent-blue-500"
-            />
-          </Label>
+          {JOURNAL_RATING_FIELDS.map(({ key, label }) => {
+            const value = journal.checkIn.ratings?.[key];
+            return value === undefined ? (
+              <div key={key} className="flex items-center justify-between gap-2 text-xs">
+                <span className="font-medium">{label}</span>
+                <span className="text-muted-foreground">Not rated</span>
+              </div>
+            ) : (
+              <Slider key={key} label={`${label} (low to high)`} value={value} readOnly />
+            );
+          })}
         </Fieldset>
 
         <Fieldset legend="Activities">

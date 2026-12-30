@@ -105,7 +105,7 @@ export default async function RootLayout({
             <RuntimeErrorMonitor />
             <AuthRefreshInterval />
             <TopNavigation />
-            <div className="app-content p-5">{children}</div>
+            <div className="app-content mx-auto w-full max-w-[90rem] p-5 md:px-8 md:py-8 lg:px-12">{children}</div>
           </SerwistProvider>
         ) : (
           <>
@@ -113,7 +113,7 @@ export default async function RootLayout({
             <RuntimeErrorMonitor />
             <AuthRefreshInterval />
             <TopNavigation />
-            <div className="app-content p-5">{children}</div>
+            <div className="app-content mx-auto w-full max-w-[90rem] p-5 md:px-8 md:py-8 lg:px-12">{children}</div>
           </>
         )}
       </body>

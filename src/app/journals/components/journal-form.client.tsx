@@ -2,6 +2,7 @@
 
 import { useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
+import { Slider } from "@/components/ui/slider";
 import { Switch } from "@/components/ui/switch";
 import { Button } from "@/components/button";
 import { putQueuedJournal } from "../lib/journal-audio-storage";
@@ -137,7 +138,7 @@ export const JournalFormClient: React.FC<{
   };
 
   return (
-    <div className="space-y-2 max-w-prose">
+    <div className="space-y-2 max-w-prose md:mx-auto md:max-w-3xl md:space-y-5">
       <div className="flex space-x-1 items-center">
         <Heading level={1}>{journal ? "Edit" : "New"} journal</Heading>
 
@@ -146,7 +147,7 @@ export const JournalFormClient: React.FC<{
 
       <form
         method="post"
-        className="space-y-2"
+        className="space-y-2 md:space-y-4"
         onSubmit={onSubmit}
       >
         {journal && (
@@ -251,23 +252,19 @@ export const JournalFormClient: React.FC<{
 
         <Fieldset legend={"Ratings"}>
           {JOURNAL_RATING_FIELDS.map(({ formName, key, label }) => (
-            <Label key={formName} label={`${label} (low to high)`}>
-              <input
-                type="range"
-                name={formName}
-                min="1"
-                max="5"
-                defaultValue={journal?.checkIn.ratings?.[key] ?? 3}
-                className="block w-full min-w-0 accent-blue-500"
-                required
-              />
-            </Label>
+            <Slider
+              key={formName}
+              label={`${label} (low to high)`}
+              name={formName}
+              defaultValue={journal?.checkIn.ratings?.[key] ?? 3}
+              required
+            />
           ))}
         </Fieldset>
 
         {JOURNAL_ACTIVITY_GROUPS.map((group) => (
           <Fieldset key={group.key} legend={group.label}>
-            <div className="grid grid-cols-1 gap-3">
+            <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
               {group.fields.map((field) => {
                 const groupValues = journal?.checkIn[group.key] as
                   | Record<string, string | undefined>
@@ -277,7 +274,7 @@ export const JournalFormClient: React.FC<{
                 return (
                   <div
                     key={field.formName}
-                    className="space-y-2 rounded border border-zinc-300 p-3 dark:border-zinc-700"
+                    className="space-y-2 rounded-md border border-border bg-card p-3"
                   >
                     <p className="text-xs text-zinc-600 dark:text-zinc-300">
                       {field.label}
@@ -290,7 +287,7 @@ export const JournalFormClient: React.FC<{
                           name={field.formName}
                           value=""
                           defaultChecked={selectedValue === ""}
-                          className="accent-blue-500"
+                          className="accent-[var(--link)]"
                         />
                         <span>None</span>
                       </label>
@@ -305,7 +302,7 @@ export const JournalFormClient: React.FC<{
                             name={field.formName}
                             value={value}
                             defaultChecked={selectedValue === value}
-                            className="accent-blue-500"
+                            className="accent-[var(--link)]"
                           />
                           <span>
                             {value === "some"
@@ -324,9 +321,9 @@ export const JournalFormClient: React.FC<{
           </Fieldset>
         ))}
 
-        <div className="sticky bottom-[var(--mobile-nav-clearance)] z-10 flex w-full max-w-prose justify-end border-t border-border bg-background/95 py-2 backdrop-blur">
+        <div className="sticky bottom-[var(--mobile-nav-clearance)] z-10 flex w-full justify-end border-t border-border bg-background/95 py-2 backdrop-blur">
           {saveError && <p role="alert" className="text-sm text-rose-600">{saveError}</p>}
-          <SubmitButton type="submit" variant="primary" className="h-11 min-w-24" disabled={savingOnDevice || savingToServer}>
+          <SubmitButton type="submit" variant="primary" size="lg" className="min-w-24" disabled={savingOnDevice || savingToServer}>
             {savingOnDevice ? "Saving on device…" : savingToServer ? "Saving…" : "Save"}
           </SubmitButton>
         </div>

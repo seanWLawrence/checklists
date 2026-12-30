@@ -1,6 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import type { ButtonSize } from "./button-classes";
 import { LinkButton } from "./link-button";
 
 const formatCreatedAtLocal = (date: Date): string => {
@@ -19,8 +20,9 @@ const getDefaultSinceRange = (): string => {
   return `${formatCreatedAtLocal(oneMonthAgo)}to${formatCreatedAtLocal(now)}`;
 };
 
-export const JournalAnalyticsLink: React.FC<{ className?: string }> = ({
+export const JournalAnalyticsLink: React.FC<{ className?: string; size?: ButtonSize }> = ({
   className,
+  size,
 }) => {
   const isClient = useSyncExternalStore(
     () => () => {},
@@ -42,6 +44,7 @@ export const JournalAnalyticsLink: React.FC<{ className?: string }> = ({
     <LinkButton
       href={`/journals/analytics/${since}`}
       variant="ghost"
+      size={size}
       className={className}
       prefetch={true}
     >

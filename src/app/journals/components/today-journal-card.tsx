@@ -16,7 +16,7 @@ export function TodayJournalCard() {
           <p className="text-sm text-muted-foreground">Record a thought or write a quick check-in.</p>
         </div>
       </div>
-      <Link href="/journals/new?today=1" className={cn(buttonVariants({ size: "lg" }), "h-11 w-full sm:w-auto")}>
+      <Link href="/journals/new?today=1" className={cn(buttonVariants({ size: "lg" }), "w-full sm:w-auto")}>
         Open today’s journal
       </Link>
     </Card>

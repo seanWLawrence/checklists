@@ -77,7 +77,7 @@ export const JournalFormAssetsAndContent: React.FC<{
 
   return (
     <>
-      <Fieldset legend="Voice & attachments" className="max-w-prose w-full">
+      <Fieldset legend="Voice & attachments" className="w-full">
         <JournalAssetManager
           name={assetsName}
           initialUploadedAssets={initialAssets}

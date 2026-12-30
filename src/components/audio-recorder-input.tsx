@@ -553,7 +553,7 @@ export const AudioRecorderInput: React.FC<{
       {recorderAvailable ? (
         <div
           className={cn("flex items-center gap-2", { "flex-wrap": prominent,
-            "border-zinc-200 rounded-md py-1.5 px-3 border-1":
+            "border-border rounded-lg py-1.5 px-3 border bg-card":
               status !== "idle" && status !== "error",
           })}
         >
@@ -564,7 +564,8 @@ export const AudioRecorderInput: React.FC<{
                   type="button"
                   onClick={() => void startRecording("skip")}
                   variant="outline"
-                  className={cn(prominent && "h-11 px-3", buttonClassName)}
+                  size={prominent ? "lg" : "default"}
+                  className={buttonClassName}
                 >
                   Record
                 </Button>
@@ -575,7 +576,8 @@ export const AudioRecorderInput: React.FC<{
                   type="button"
                   onClick={() => void startRecording("auto")}
                   variant={prominent ? "primary" : "outline"}
-                  className={cn(prominent && "order-first h-11 px-4", buttonClassName)}
+                  size={prominent ? "lg" : "default"}
+                  className={cn(prominent && "order-first", buttonClassName)}
                 >
                   Record + transcribe
                 </Button>
@@ -584,19 +586,19 @@ export const AudioRecorderInput: React.FC<{
           )}
 
           {status === "recording" && (
-            <Button type="button" variant="ghost" className={cn(prominent && "h-11", buttonClassName)} onClick={pauseRecording}>
+            <Button type="button" variant="ghost" size={prominent ? "lg" : "default"} className={buttonClassName} onClick={pauseRecording}>
               Pause
             </Button>
           )}
 
           {status === "paused" && (
-            <Button type="button" variant="ghost" className={cn(prominent && "h-11", buttonClassName)} onClick={resumeRecording}>
+            <Button type="button" variant="ghost" size={prominent ? "lg" : "default"} className={buttonClassName} onClick={resumeRecording}>
               Resume
             </Button>
           )}
 
           {(status === "recording" || status === "paused") && (
-            <Button type="button" variant="outline" className={cn(prominent && "h-11", buttonClassName)} onClick={finishRecording}>
+            <Button type="button" variant="outline" size={prominent ? "lg" : "default"} className={buttonClassName} onClick={finishRecording}>
               Finish
             </Button>
           )}
@@ -606,7 +608,7 @@ export const AudioRecorderInput: React.FC<{
           )}
 
           {status === "paused" && (
-            <span className="text-xs text-zinc-600">Paused</span>
+            <span className="text-xs text-muted-foreground">Paused</span>
           )}
         </div>
       ) : (

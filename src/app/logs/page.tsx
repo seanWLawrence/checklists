@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { EitherAsync } from "purify-ts/EitherAsync";
 
 import { Heading } from "@/components/heading";
@@ -16,29 +15,29 @@ const Logs: React.FC = async () => {
     });
 
     return (
-      <main className="space-y-3">
-        <div className="flex space-x-2 items-center">
+      <main className="space-y-3 md:space-y-5">
+        <div className="flex items-center gap-3 md:justify-between">
           <Heading level={1}>Logs</Heading>
 
-          <Link className="underline underline-offset-2 text-xs" href="/logs/new">
-            Create
-          </Link>
+          <LinkButton href="/logs/new" variant="primary" size="lg">
+              New log
+            </LinkButton>
         </div>
 
-        {!categorizedLogs.length && <p className="text-sm text-zinc-700">No items.</p>}
+        {!categorizedLogs.length && <p className="text-sm text-muted-foreground">No items.</p>}
 
-        <div className="space-y-1">
+        <div className="space-y-1 md:grid md:grid-cols-2 md:items-start md:gap-4 md:space-y-0 lg:gap-5 xl:grid-cols-3">
           {categorizedLogs.map(({ category, items }) => (
-            <div className="flex flex-col space-y-1" key={category}>
+            <div className="flex min-w-0 flex-col space-y-1 md:rounded-lg md:border md:border-border md:bg-card md:p-5 md:space-y-3" key={category}>
               <Heading level={3}>{category}</Heading>
 
-              <div className="flex flex-wrap">
+              <div className="flex flex-wrap md:flex-col md:gap-1.5">
                 {items.map((log) => (
                   <LinkButton
                     key={log.id}
                     href={`/logs/${log.id}`}
                     variant="outline"
-                    className="mr-2 mb-2"
+                    className="mr-2 mb-2 max-w-full min-w-0 [&>span]:min-w-0 [&>span]:break-words [&>span]:whitespace-normal [&>span]:text-wrap md:mr-0 md:mb-0 md:w-full md:h-auto md:min-h-9 md:justify-start md:py-2"
                   >
                     {log.name}
                   </LinkButton>

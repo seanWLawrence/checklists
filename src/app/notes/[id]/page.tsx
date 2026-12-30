@@ -16,7 +16,7 @@ const NoteView: React.FC<{ params: Params }> = async (props) => {
     const note = await fromPromise(getNote(validId));
 
     return (
-      <div className="space-y-4 max-w-prose">
+      <div className="space-y-4 max-w-prose md:mx-auto md:max-w-3xl md:space-y-5">
         <div className="flex flex-col space-y-1">
           <div className="flex items-center space-x-2">
             <Heading level={1}>{note.name}</Heading>
