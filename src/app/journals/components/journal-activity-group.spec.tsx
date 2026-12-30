@@ -18,7 +18,9 @@ test("native form payload preserves existing activity names and exact values", (
   const group = screen.getByRole("radiogroup", { name: "Cardio" });
   expect(group.classList.contains("[&_input[type=radio]]:sr-only")).toBe(true);
   expect(group.classList.contains("w-fit")).toBe(true);
+  expect(group.classList.contains("inline-flex")).toBe(true);
   expect(group.querySelector("[role=radio]")?.classList.contains("px-2")).toBe(true);
+  expect(group.querySelector("[role=radio]")?.classList.contains("first-of-type:rounded-l-md")).toBe(true);
   expect(group.querySelectorAll(":scope > input[type=radio]")).toHaveLength(4);
   const cardio = within(group);
   expect(cardio.getByRole("radio", { name: "Medium" }).getAttribute("aria-checked")).toBe("true");

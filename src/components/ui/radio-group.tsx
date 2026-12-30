@@ -2,6 +2,7 @@
 
 import { Radio, RadioGroup as RadioGroupPrimitive } from "@ui-sdk/react/radio";
 import { cn } from "@/lib/cn";
+import { buttonVariants } from "@/components/ui/button";
 
 export function RadioGroup({
   className,
@@ -11,7 +12,7 @@ export function RadioGroup({
     <RadioGroupPrimitive<string>
       {...props}
       data-slot="radio-group"
-      className={cn("relative grid w-fit max-w-full grid-cols-[repeat(4,auto)] gap-0.5 rounded-lg bg-muted p-0.5 [&_input[type=radio]]:sr-only", className)}
+      className={cn("relative isolate inline-flex w-fit max-w-full items-center [&_input[type=radio]]:sr-only", className)}
     />
   );
 }
@@ -25,9 +26,9 @@ export function RadioGroupItem({
       {...props}
       data-slot="radio-group-item"
       className={cn(
-        "relative flex min-h-7 pointer-coarse:min-h-9 min-w-0 items-center justify-center rounded-md px-2 text-center text-xs/relaxed font-medium text-foreground outline-none transition-colors select-none",
-        "hover:bg-background focus-visible:z-10 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background",
-        "aria-checked:bg-primary aria-checked:text-primary-foreground",
+        buttonVariants({ variant: "outline" }),
+        "relative min-w-0 shrink rounded-none first-of-type:rounded-l-md last-of-type:rounded-r-md not-first-of-type:-ml-px focus-visible:z-20",
+        "aria-checked:z-10 aria-checked:border-primary aria-checked:bg-primary aria-checked:text-primary-foreground aria-checked:hover:bg-primary/80 aria-checked:hover:text-primary-foreground",
         "data-disabled:opacity-50 data-disabled:cursor-not-allowed",
         className,
       )}
