@@ -37,7 +37,7 @@ export const deleteJournalAction = async (
     return true;
   }).run();
 
-  if (result.isRight()) redirect("/journals", RedirectType.push);
+  if (result.isRight()) redirect("/journals/entries", RedirectType.push);
   if (result.extract() === "conflict") return "conflict";
   logger.warn("Could not delete journal");
   return "error";

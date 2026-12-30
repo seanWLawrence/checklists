@@ -131,7 +131,7 @@ const Journal: React.FC<{ params: Params }> = async ({ params }) => {
     <div className="space-y-3">
       <Heading level={1}>Journal</Heading>
       <p role="alert" className="text-sm text-muted-foreground">Couldn’t load this entry: {String(error)}</p>
-      <Link href="/journals" className={buttonVariants({ variant: "outline" })}>Back to journals</Link>
+      <Link href="/journals/entries" className={buttonVariants({ variant: "outline" })}>Back to entries</Link>
     </div>
   )).run();
 

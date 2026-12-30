@@ -24,15 +24,16 @@ type TimelineProps = {
 };
 
 function timelineHref({ year, page, q }: { year?: string; page: number; q: string }) {
-  const params = new URLSearchParams({ sinceYear: year ?? "all" });
+  const params = new URLSearchParams();
+  if (year) params.set("sinceYear", year);
   if (page > 1) params.set("page", String(page));
   if (q) params.set("q", q);
-  return `/journals?${params}`;
+  return `/journals/entries${params.size ? `?${params}` : ""}`;
 }
 
 export async function JournalTimeline({ selectedDate, sinceYear, page, q = "", matches = [] }: TimelineProps) {
   // A selected year can still be read when an unrelated archive year has an invalid key.
-  const requestedYear = sinceYear && /^\d{4}$/.test(sinceYear) ? sinceYear : selectedDate?.slice(0, 4);
+  const requestedYear = sinceYear && /^\d{4}$/.test(sinceYear) ? sinceYear : selectedDate?.slice(0, 4) ?? String(new Date().getFullYear());
   const allDates = await loadJournalDates();
   const result = allDates.isLeft() && requestedYear
     ? await getCreatedAtLocalsForYear({ year: requestedYear }).run()
@@ -41,16 +42,13 @@ export async function JournalTimeline({ selectedDate, sinceYear, page, q = "", m
     <section className="space-y-2">
       <Heading level={2}>Entries</Heading>
       <p role="alert" className="text-sm text-muted-foreground">Couldn’t load journal entries.</p>
-      <Link href="/journals" className={buttonVariants({ variant: "outline" })}>Back to journals</Link>
+      <Link href="/journals/entries" className={buttonVariants({ variant: "outline" })}>Back to entries</Link>
     </section>
   );
 
   const dates = result.orDefault([]);
-  const year = sinceYear === "all" || (q && !sinceYear)
-    ? undefined
-    : sinceYear ?? selectedDate?.slice(0, 4) ?? [...dates].sort().reverse()[0]?.slice(0, 4) ?? String(new Date().getFullYear());
-  const { years, visibleDates, currentPage, pageCount, total } = getTimelinePage({ dates, year, page, selectedDate });
-  const selectableYears = [...new Set([...(year ? [year] : []), ...years])].sort().reverse();
+  const year = sinceYear && /^\d{4}$/.test(sinceYear) ? sinceYear : undefined;
+  const { visibleDates, currentPage, pageCount, total } = getTimelinePage({ dates, year, page, selectedDate });
   // Read at most one page of journal bodies, and never invoke AI for previews.
   const previews = await Promise.all((q ? [] : visibleDates).map(async (date) =>
     getTimelinePreview((await loadJournalEntry(date)).toMaybe().extract()),
@@ -76,38 +74,32 @@ export async function JournalTimeline({ selectedDate, sinceYear, page, q = "", m
           </Link>
         </div>
         <div className="-ml-2 flex flex-wrap items-center gap-1">
+          <Link href="/journals" className={buttonVariants({ variant: "ghost" })}>Today</Link>
           <JournalAnalyticsLink />
           <JournalAssetsLink />
         </div>
       </header>
 
-      <form action="/journals" method="get" className="space-y-2 px-3">
-        <div className="space-y-1">
-          <label htmlFor="journal-search" className="block text-xs font-medium text-muted-foreground">Search by meaning</label>
-          <Input id="journal-search" name="q" defaultValue={q} placeholder="A moment I felt grateful…" autoComplete="off" />
-        </div>
-        <div className="flex items-end gap-2">
-          <label className="min-w-0 flex-1 space-y-1 text-xs font-medium text-muted-foreground">
-            <span>Year</span>
-            <select name="sinceYear" defaultValue={year ?? "all"} className="h-7 pointer-coarse:h-9 w-full rounded-md border border-input bg-background px-2 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/30">
-              <option value="all">All years</option>
-              {selectableYears.map((value) => <option key={value} value={value}>{value}</option>)}
-            </select>
-          </label>
-          <button type="submit" className={buttonVariants()}>
-            <Search aria-hidden="true" /> Search
+      <form action="/journals/entries" method="get" className="space-y-2 px-3">
+        {year && <input type="hidden" name="sinceYear" value={year} />}
+        <label htmlFor="journal-search" className="block text-xs font-medium text-muted-foreground">Search by meaning</label>
+        <div className="flex items-center gap-2">
+          <Input id="journal-search" name="q" defaultValue={q} placeholder="A moment I felt grateful…" autoComplete="off" className="min-w-0 flex-1" />
+          <button type="submit" aria-label="Search" className={buttonVariants({ size: "icon" })}>
+            <Search aria-hidden="true" />
           </button>
         </div>
         {q && <Link href={timelineHref({ year, page: 1, q: "" })} className={cn(buttonVariants({ variant: "ghost" }), "-ml-2")}>Clear search</Link>}
+        {year && <Link href={timelineHref({ page: 1, q })} className={buttonVariants({ variant: "ghost" })}>All years</Link>}
       </form>
 
+      {allDates.isLeft() && <p role="status" className="px-3 text-xs text-muted-foreground">Some entries couldn’t load. Showing {requestedYear}.</p>}
       {q && <JournalSearchResults q={q} sinceYear={year} matches={matches} />}
       {!q && <div className="space-y-1">
         <div className="flex items-center justify-between gap-2 px-3 text-xs font-medium text-muted-foreground">
-          <span>{year ?? "All years"}</span>
           <span>{total} {total === 1 ? "entry" : "entries"}</span>
         </div>
-        {total === 0 ? <p className="px-3 py-4 text-sm text-muted-foreground">No entries in this year.</p> : (
+        {total === 0 ? <p className="px-3 py-4 text-sm text-muted-foreground">No journal entries yet.</p> : (
           <div className="space-y-4">
             {monthGroups.map((month) => (
               <section key={month.key} className="space-y-1">
@@ -124,7 +116,14 @@ export async function JournalTimeline({ selectedDate, sinceYear, page, q = "", m
                     {preview?.excerpt && <p className="mt-1 line-clamp-2 break-words text-xs leading-relaxed text-muted-foreground">{preview.excerpt}</p>}
                     {preview && (preview.ratings.length > 0 || preview.assetCount > 0) && (
                       <div className="mt-1 flex flex-wrap gap-x-2 gap-y-1 text-[0.6875rem] text-muted-foreground">
-                        {preview.ratings.map(({ label, value }) => <span key={label}>{label} {value}/5</span>)}
+                        {preview.ratings.map(({ label, value }) => (
+                          <span key={label} className="inline-flex items-center gap-1" aria-label={`${label}: ${value} of 5`}>
+                            <span>{label}</span>
+                            <span aria-hidden="true" className="flex gap-px">
+                              {[1, 2, 3, 4, 5].map((level) => <span key={level} className={cn("h-1.5 w-1.5 rounded-sm", level <= (value ?? 0) ? "bg-primary" : "bg-muted")} />)}
+                            </span>
+                          </span>
+                        ))}
                         {preview.assetCount > 0 && <span>{preview.assetCount} {preview.assetCount === 1 ? "asset" : "assets"}</span>}
                       </div>
                     )}

@@ -163,7 +163,7 @@ const JournalAssetsPage: React.FC<{
     return (
       <div className="mx-auto w-full max-w-6xl space-y-6">
         <header className="space-y-3">
-          <Link href="/journals" className={buttonVariants({ variant: "ghost" })}><ArrowLeft aria-hidden="true" /> Entries</Link>
+          <Link href="/journals/entries" className={buttonVariants({ variant: "ghost" })}><ArrowLeft aria-hidden="true" /> Entries</Link>
           <Heading level={1}>Journal assets</Heading>
         </header>
 

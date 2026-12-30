@@ -3,6 +3,7 @@ import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, expect, test } from "vitest";
 import { ApiTokensSkeleton, CollectionSkeleton, EditorSkeleton, JournalEntrySkeleton } from "./page-skeletons";
 import JournalLoading from "@/app/journals/loading";
+import JournalEntriesLoading from "@/app/journals/entries/loading";
 import { TodayJournalCard } from "@/app/journals/components/today-journal-card";
 import { buttonVariants } from "./ui/button";
 
@@ -25,10 +26,10 @@ test("uses the same editor and API token layout widths as the real pages", () =>
   expect(container.querySelector('[class*="lg:grid-cols-2"]')).toBeTruthy();
 });
 
-test("keeps journal loading and its real card consistent with the emerald accent and default button", () => {
+test("keeps journal loading direct to today and its home shortcut uses the default button", () => {
   const { rerender, container } = render(<JournalLoading />);
-  expect(screen.getByRole("heading", { name: "Journals" })).toBeTruthy();
-  expect(container.querySelector('[class*="--mobile-accent-bg"]')).toBeTruthy();
+  expect(screen.getByRole("heading", { name: "Today’s journal" })).toBeTruthy();
+  expect(container.querySelector("[data-slot=journal-timeline-skeleton]")).toBeTruthy();
   rerender(<TodayJournalCard />);
   const link = screen.getByRole("link", { name: "Open today’s journal" });
   expect(link.classList.contains("h-7")).toBe(true);
@@ -51,6 +52,8 @@ test("uses identical timeline placeholder markup in home and entry loading", () 
   expect(placeholder).toBeTruthy();
   rerender(<JournalEntrySkeleton title="Edit journal" />);
   expect(container.querySelector('[data-slot="journal-timeline-skeleton"]')?.outerHTML).toBe(placeholder);
-  expect(container.querySelector("aside")?.className).toBe(homeSidebar + " hidden lg:block");
+  expect(container.querySelector("aside")?.className).toBe(homeSidebar);
+  rerender(<JournalEntriesLoading />);
+  expect(container.querySelector('[data-slot="journal-timeline-skeleton"]')?.outerHTML).toBe(placeholder);
   expect(container.querySelector("[data-slot=card]")).toBeNull();
 });

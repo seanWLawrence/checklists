@@ -29,26 +29,20 @@ export function JournalTimelineSkeleton() {
           <Skeleton className="h-7 w-20 pointer-coarse:h-9" />
         </div>
         <div className="flex gap-1">
+          <Skeleton className="h-7 w-12 pointer-coarse:h-9" />
           <Skeleton className="h-7 w-16 pointer-coarse:h-9" />
           <Skeleton className="h-7 w-14 pointer-coarse:h-9" />
         </div>
       </div>
       <div className="space-y-2 px-3">
-        <div className="space-y-1">
-          <Skeleton className="h-3 w-24" />
-          <Skeleton className="h-7 w-full pointer-coarse:h-9" />
-        </div>
-        <div className="flex items-end gap-2">
-          <div className="min-w-0 flex-1 space-y-1">
-            <Skeleton className="h-3 w-10" />
-            <Skeleton className="h-7 w-full pointer-coarse:h-9" />
-          </div>
-          <Skeleton className="h-7 w-16 pointer-coarse:h-9" />
+        <Skeleton className="h-3 w-24" />
+        <div className="flex items-center gap-2">
+          <Skeleton className="h-7 min-w-0 flex-1 pointer-coarse:h-9" />
+          <Skeleton className="size-7 pointer-coarse:size-9" />
         </div>
       </div>
       <div className="space-y-1">
         <div className="flex items-center justify-between gap-2 px-3">
-          <Skeleton className="h-3 w-10" />
           <Skeleton className="h-3 w-14" />
         </div>
         <div className="space-y-1">

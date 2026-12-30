@@ -48,7 +48,7 @@ const AnalyticsPage: React.FC<{ params: Promise<{ since: string }> }> = async ({
     return (
       <div className="mx-auto w-full min-w-0 max-w-6xl space-y-6">
         <header className="space-y-3">
-          <Link href="/journals" className={buttonVariants({ variant: "ghost" })}>
+          <Link href="/journals/entries" className={buttonVariants({ variant: "ghost" })}>
             <ArrowLeft aria-hidden="true" /> Entries
           </Link>
           <div className="space-y-1">

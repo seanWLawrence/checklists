@@ -186,7 +186,7 @@ export const JournalFormClient: React.FC<{
           fields,
           audio: audioRef.current,
         }, true);
-        router.push("/journals");
+        router.push("/journals/entries");
       } catch {
         committing.current = false;
         setSavingOnDevice(false);

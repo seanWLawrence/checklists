@@ -35,7 +35,7 @@ export function TodayJournalGate({ children, focus }: { children: React.ReactNod
           <p role="alert">Couldn’t check for today’s entry. Try again when you’re online.</p>
           <div className="flex flex-wrap items-center gap-3">
             <Button onClick={() => { setStatus("checking"); setAttempt((value) => value + 1); }}>Retry</Button>
-            <Link href="/journals" className="underline">Back to journals</Link>
+            <Link href="/journals/entries" className="underline">Back to entries</Link>
           </div>
         </>
       )}

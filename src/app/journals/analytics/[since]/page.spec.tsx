@@ -35,7 +35,7 @@ test("renders the analytics route from the requested range with readable control
   expect(screen.getByRole("heading", { name: "Journal analytics" })).toBeTruthy();
   expect(screen.getByLabelText<HTMLInputElement>("From").value).toBe("2026-12-01");
   expect(screen.getByLabelText<HTMLInputElement>("To").value).toBe("2026-12-30");
-  expect(screen.getByRole("link", { name: "Entries" }).getAttribute("href")).toBe("/journals");
+  expect(screen.getByRole("link", { name: "Entries" }).getAttribute("href")).toBe("/journals/entries");
   expect(screen.getByText("Reading")).toBeTruthy();
   expect(screen.getByText("No activity data yet.")).toBeTruthy();
   expect(screen.getByText("Not enough data for a reliable ranking yet.")).toBeTruthy();

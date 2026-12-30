@@ -78,7 +78,7 @@ test("queues an imported M4A with automatic transcription in a new journal witho
   expect(screen.getByText("a.m4a")).toBeTruthy();
   expect(screen.getByText("Transcribe after save")).toBeTruthy();
   fireEvent.click(screen.getByRole("button", { name: "Save" }));
-  await waitFor(() => expect(push).toHaveBeenCalledWith("/journals"));
+  await waitFor(() => expect(push).toHaveBeenCalledWith("/journals/entries"));
   expect(putQueuedJournal).toHaveBeenCalledWith(expect.objectContaining({
     username: "sample",
     fields: expect.arrayContaining([["createdAtLocal", "2026-12-30"], ["content", "Synthetic test journal"]]),
@@ -92,7 +92,7 @@ test("queues in-app audio-only recording with edit metadata even if the old swit
   render(<JournalFormClient username="sample" sortedAssets={[]} journal={previous} />);
   fireEvent.click(screen.getByRole("button", { name: "Finish audio-only recording" }));
   fireEvent.click(screen.getByRole("button", { name: "Save" }));
-  await waitFor(() => expect(push).toHaveBeenCalledWith("/journals"));
+  await waitFor(() => expect(push).toHaveBeenCalledWith("/journals/entries"));
   expect(putQueuedJournal).toHaveBeenCalledWith(expect.objectContaining({
     fields: expect.arrayContaining([
       ["existingCreatedAtLocal", "2026-12-30"],

@@ -24,7 +24,7 @@ export function JournalWorkspace({
       </Suspense>
     }>
         {!isHome && (
-          <Link href={selectedDate ? `/journals?sinceYear=${selectedDate.slice(0, 4)}` : "/journals"} className={cn(buttonVariants({ variant: "ghost" }), "mb-3 lg:hidden")}>
+          <Link href="/journals/entries" className={cn(buttonVariants({ variant: "ghost" }), "mb-3 lg:hidden")}>
             <ArrowLeft aria-hidden="true" /> All entries
           </Link>
         )}
