@@ -100,6 +100,8 @@ it("groups optional activity controls under the same card legend style as check-
   expect(checkIn.querySelector("legend")?.classList.contains("sr-only")).toBe(true);
   expect(activities.parentElement?.classList.contains("bg-card")).toBe(false);
   expect(checkIn.parentElement?.classList.contains("bg-card")).toBe(false);
-  expect(within(activities).getByRole("group", { name: "Body" })).toBeTruthy();
+  const body = within(activities).getByRole("group", { name: "Body" });
+  expect(body.parentElement?.getAttribute("data-slot")).toBe("journal-activity-category");
+  expect(body.parentElement?.classList.contains("bg-card")).toBe(true);
   expect(within(activities).getByRole("group", { name: "Cardio" })).toBeTruthy();
 });

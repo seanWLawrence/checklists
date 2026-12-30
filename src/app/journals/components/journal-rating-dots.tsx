@@ -26,7 +26,7 @@ export function JournalRatingInput({ label, name, defaultValue }: {
   const [selected, setSelected] = useState(defaultValue);
 
   return (
-    <fieldset className="flex min-w-0 flex-wrap items-center justify-between gap-x-2 gap-y-0.5">
+    <fieldset className="flex min-w-0 flex-wrap items-center justify-between gap-x-2 gap-y-0.5 md:justify-start md:gap-x-3">
       <legend className="sr-only">{label}</legend>
       <span aria-hidden="true" className="text-xs font-medium text-foreground">{label}</span>
       <div className="flex shrink-0 items-center">
@@ -55,7 +55,7 @@ export function JournalRatingInput({ label, name, defaultValue }: {
 
 export function JournalRatingDisplay({ label, value }: { label: string; value?: number }) {
   return (
-    <div className="flex min-w-0 items-center justify-between gap-2 text-xs">
+    <div className="flex min-w-0 items-center justify-between gap-2 text-xs md:justify-start md:gap-3">
       <span className="font-medium text-foreground">{label}</span>
       {value === undefined ? <span className="text-muted-foreground">Not rated</span> : (
         <span role="img" aria-label={`${label}: ${value} of 5`} className="flex shrink-0 items-center gap-2 py-2">

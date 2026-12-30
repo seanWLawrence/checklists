@@ -254,7 +254,7 @@ export const JournalFormClient: React.FC<{
           afterVoice={
             <section id="journal-ratings" className="scroll-mt-24">
               <Fieldset appearance="plain" legend="Daily check-in" legendClassName="sr-only">
-                <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,16rem),1fr))] gap-x-6 gap-y-0.5">
+                <div className="grid grid-cols-1 gap-x-6 gap-y-0.5 md:flex md:flex-wrap md:gap-x-8 md:gap-y-2">
                   {JOURNAL_RATING_FIELDS.map(({ formName, key, label }) => (
                     <JournalRatingInput
                       key={formName}
@@ -313,12 +313,14 @@ export const JournalFormClient: React.FC<{
 
         <section id="journal-activities" className="scroll-mt-24">
           <Fieldset appearance="plain" legend="Activities" legendClassName="sr-only">
-            <div className="space-y-4">
+            <div className="space-y-3">
               {JOURNAL_ACTIVITY_GROUPS.map((group) => (
-                <FieldSet key={group.key} className="min-w-0 gap-2">
-                  <FieldLegend className="mb-2 font-semibold text-foreground">{group.label}</FieldLegend>
-                  <JournalActivityGroup group={group} checkIn={journal?.checkIn} />
-                </FieldSet>
+                <div key={group.key} className="min-w-0 rounded-lg bg-card p-2 md:p-3" data-slot="journal-activity-category">
+                  <FieldSet className="min-w-0 gap-1">
+                    <FieldLegend className="mb-2 font-semibold text-foreground">{group.label}</FieldLegend>
+                    <JournalActivityGroup group={group} checkIn={journal?.checkIn} />
+                  </FieldSet>
+                </div>
               ))}
             </div>
           </Fieldset>

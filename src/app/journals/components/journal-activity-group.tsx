@@ -23,6 +23,7 @@ function ActivityChoice({ name, label, defaultValue }: {
       <p className="text-xs font-medium text-foreground">{label}</p>
       <ToggleGroup
         aria-label={label}
+        className="w-full md:w-fit"
         value={[selected]}
         multiple={false}
         deselectable={false}
@@ -32,7 +33,11 @@ function ActivityChoice({ name, label, defaultValue }: {
         }}
       >
         {amounts.map((amount) => (
-          <ToggleGroupItem key={amount.value} value={amount.value}>
+          <ToggleGroupItem
+            key={amount.value}
+            value={amount.value}
+            className="grow px-0.5 text-[0.6875rem] leading-tight transition-none active:not-aria-[haspopup]:translate-y-0 md:grow-0 md:px-2 md:text-xs/relaxed"
+          >
             {amount.label}
           </ToggleGroupItem>
         ))}
@@ -52,7 +57,7 @@ export function JournalActivityGroup({
   const values = checkIn?.[group.key] as Record<string, ActivityAmount | undefined> | undefined;
 
   return (
-    <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,12.5rem),1fr))] items-start gap-x-3 gap-y-3">
+    <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,9.5rem),1fr))] items-start gap-x-2 gap-y-2 md:grid-cols-[repeat(auto-fill,minmax(min(100%,12.5rem),1fr))] md:gap-x-3 md:gap-y-3">
       {group.fields.map((field) => (
         <ActivityChoice key={field.formName} label={field.label} name={field.formName} defaultValue={values?.[field.key]} />
       ))}

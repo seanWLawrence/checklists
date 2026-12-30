@@ -86,7 +86,7 @@ const Journal: React.FC<{ params: Params }> = async ({ params }) => {
           </Fieldset>
 
           <Fieldset appearance="plain" legend="Daily check-in" legendClassName="sr-only">
-            <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,16rem),1fr))] gap-x-6 gap-y-0.5">
+            <div className="grid grid-cols-1 gap-x-6 gap-y-0.5 md:flex md:flex-wrap md:gap-x-8 md:gap-y-2">
               {JOURNAL_RATING_FIELDS.map(({ key, label }) => (
                 <JournalRatingDisplay key={key} label={label} value={journal.checkIn.ratings?.[key]} />
               ))}
