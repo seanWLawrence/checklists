@@ -10,6 +10,8 @@ The app uses the shadcn **Mira** style with **UI SDK** as the React primitive li
 - Keep editable mobile fields at 16px to avoid iOS focus zoom, and retain the larger touch sizing for default and icon buttons.
 - Keep the `ui-sdk` cascade layer before Tailwind and preserve the existing dark/system theme storage. UI SDK does not need a provider.
 
+The light/dark theme uses shadcn preset `bdvxZFpo` (Mira, zinc base, emerald theme, zinc charts, default radius, subtle menu accent, Lucide and Nunito Sans). Nunito Sans is self-hosted through Fontsource. The existing UI SDK primitives and mobile behavior are preserved; use the official preset theme values without replacing the local components. Dark-mode links use the brighter emerald accent for contrast.
+
 The local registry source is maintained in the repo. For a future component, preview the changes with `npx shadcn add <component> --dry-run` before applying them. UI SDK is pinned to matching prerelease versions of `@ui-sdk/core` and `@ui-sdk/react`; update them together and run `npm run build` before deploying.
 
 UI regression tests cover checklist form values and the autosave callback, non-submitting buttons, popover actions, and the journal audio opt-in. After deploying, also check the navigation, checklist autosave, and audio entry flow on the installed iPhone app.
