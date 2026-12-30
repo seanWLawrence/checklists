@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Slider } from "@/components/ui/slider";
+import { JournalRatingInput } from "./journal-rating-dots";
 import { Button } from "@/components/button";
 import { FileAudio } from "lucide-react";
 import { useUnsavedChangesConfirmation } from "@/hooks/use-unsaved-changes-confirmation";
@@ -253,15 +253,14 @@ export const JournalFormClient: React.FC<{
           onRecordedAudioAction={canQueueAudio ? addAudio : undefined}
           afterVoice={
             <section id="journal-ratings" className="scroll-mt-24">
-              <Fieldset appearance="plain" legend="Daily check-in">
-                <div className="grid grid-cols-1 gap-1.5 md:gap-3 xl:grid-cols-3 xl:gap-4">
+              <Fieldset appearance="plain" legend="Daily check-in" legendClassName="sr-only">
+                <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,16rem),1fr))] gap-x-6 gap-y-0.5">
                   {JOURNAL_RATING_FIELDS.map(({ formName, key, label }) => (
-                    <Slider
+                    <JournalRatingInput
                       key={formName}
-                      label={`${label} (low to high)`}
+                      label={label}
                       name={formName}
                       defaultValue={journal?.checkIn.ratings?.[key] ?? 3}
-                      required
                     />
                   ))}
                 </div>
@@ -313,16 +312,14 @@ export const JournalFormClient: React.FC<{
         />
 
         <section id="journal-activities" className="scroll-mt-24">
-          <Fieldset appearance="plain" legend="Activities">
-            <div className="@container/activities">
-              <div className="columns-1 gap-6 @min-[48rem]/activities:columns-2">
-                {JOURNAL_ACTIVITY_GROUPS.map((group) => (
-                  <FieldSet key={group.key} className="@container/activity-group mb-4 min-w-0 break-inside-avoid gap-2">
-                    <FieldLegend className="mb-2 font-semibold text-foreground">{group.label}</FieldLegend>
-                    <JournalActivityGroup group={group} checkIn={journal?.checkIn} />
-                  </FieldSet>
-                ))}
-              </div>
+          <Fieldset appearance="plain" legend="Activities" legendClassName="sr-only">
+            <div className="space-y-4">
+              {JOURNAL_ACTIVITY_GROUPS.map((group) => (
+                <FieldSet key={group.key} className="min-w-0 gap-2">
+                  <FieldLegend className="mb-2 font-semibold text-foreground">{group.label}</FieldLegend>
+                  <JournalActivityGroup group={group} checkIn={journal?.checkIn} />
+                </FieldSet>
+              ))}
             </div>
           </Fieldset>
         </section>

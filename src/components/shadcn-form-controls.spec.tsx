@@ -10,7 +10,7 @@ import { Label } from "./label";
 import { MenuButton } from "./menu-button";
 import { SubmitButton } from "./submit-button";
 import { Textarea } from "./textarea";
-import { Slider } from "./ui/slider";
+import { JournalRatingInput, JournalRatingDisplay } from "@/app/journals/components/journal-rating-dots";
 import { Switch } from "./ui/switch";
 import { useState } from "react";
 
@@ -71,33 +71,36 @@ describe("shadcn UI SDK controls", () => {
     expect(ratings.contains(screen.getByRole("slider", { name: "Mood" }))).toBe(true);
   });
 
-  it("renders a keyboard-adjustable named slider with one submit value", () => {
+  it("renders five native, tappable rating options with one submit value", () => {
     const onSubmit = vi.fn();
-    render(
+    const { container } = render(
       <form onSubmit={(event) => {
         event.preventDefault();
         onSubmit(new FormData(event.currentTarget).getAll("ratingMood"));
       }}>
-        <Slider label="Mood" name="ratingMood" defaultValue={3} required />
+        <JournalRatingInput label="Mood" name="ratingMood" defaultValue={3} />
         <SubmitButton>Save rating</SubmitButton>
       </form>,
     );
-    const slider = screen.getByRole<HTMLInputElement>("slider", { name: "Mood" });
-    fireEvent.keyDown(slider, { key: "ArrowRight" });
-    fireEvent.keyUp(slider, { key: "ArrowRight" });
-    expect(slider.value).toBe("4");
-    expect(slider.parentElement?.classList.contains("start-[25%]")).toBe(true);
+    expect(screen.getAllByRole("radio")).toHaveLength(5);
+    expect(screen.getByRole<HTMLInputElement>("radio", { name: "3 of 5" }).checked).toBe(true);
+    expect(container.querySelectorAll('[data-filled="true"]')).toHaveLength(3);
+    fireEvent.click(screen.getByRole("radio", { name: "4 of 5" }));
+    expect(screen.getByRole<HTMLInputElement>("radio", { name: "4 of 5" }).checked).toBe(true);
+    expect(container.querySelectorAll('[data-filled="true"]')).toHaveLength(4);
     fireEvent.click(screen.getByRole("button", { name: "Save rating" }));
     expect(onSubmit).toHaveBeenLastCalledWith(["4"]);
+    fireEvent.click(screen.getByRole("radio", { name: "1 of 5" }));
+    expect(container.querySelectorAll('[data-filled="true"]')).toHaveLength(1);
   });
 
-  it("keeps journal detail sliders read-only and exposes their rating", () => {
-    render(<Slider label="Energy" value={2} readOnly />);
-    const slider = screen.getByRole<HTMLInputElement>("slider", { name: "Energy" });
-    expect(slider.getAttribute("aria-readonly")).toBe("true");
-    fireEvent.keyDown(slider, { key: "End" });
-    fireEvent.input(slider, { target: { value: "5" } });
-    expect(slider.value).toBe("2");
+  it("keeps journal detail ratings read-only and exposes their rating", () => {
+    const { container, rerender } = render(<JournalRatingDisplay label="Energy" value={2} />);
+    expect(screen.getByRole("img", { name: "Energy: 2 of 5" })).toBeTruthy();
+    expect(container.querySelectorAll('[data-filled="true"]')).toHaveLength(2);
+    expect(screen.queryByRole("radio")).toBeNull();
+    rerender(<JournalRatingDisplay label="Energy" />);
+    expect(screen.getByText("Not rated")).toBeTruthy();
   });
 
   it("exposes a labeled switch without submitting a form", () => {

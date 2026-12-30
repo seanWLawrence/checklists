@@ -10,7 +10,7 @@ export function JournalActivitySummary({ checkIn }: { checkIn?: JournalCheckIn }
   const groups = getJournalCheckInDisplayGroups({ checkIn });
 
   return (
-    <Fieldset appearance="plain" legend="Activities">
+    <Fieldset appearance="plain" legend="Activities" legendClassName="sr-only">
       {groups.length === 0 ? (
         <p className="text-sm text-muted-foreground">No activities logged.</p>
       ) : (

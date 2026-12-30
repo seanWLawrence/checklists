@@ -19,7 +19,7 @@ function ActivityChoice({ name, label, defaultValue }: {
   const [selected, setSelected] = useState<string>(defaultValue ?? "none");
 
   return (
-    <div className="grid min-w-0 grid-cols-1 items-center gap-1 @min-[22rem]/activity-group:grid-cols-[minmax(0,1fr)_auto] @min-[22rem]/activity-group:gap-2">
+    <div className="flex min-w-0 flex-col items-start gap-1">
       <p className="text-xs font-medium text-foreground">{label}</p>
       <ToggleGroup
         aria-label={label}
@@ -52,7 +52,7 @@ export function JournalActivityGroup({
   const values = checkIn?.[group.key] as Record<string, ActivityAmount | undefined> | undefined;
 
   return (
-    <div className="grid max-w-lg grid-cols-1 gap-2">
+    <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,12.5rem),1fr))] items-start gap-x-3 gap-y-3">
       {group.fields.map((field) => (
         <ActivityChoice key={field.formName} label={field.label} name={field.formName} defaultValue={values?.[field.key]} />
       ))}

@@ -49,15 +49,16 @@ export function JournalEntrySkeleton({ title }: { title: string }) {
         <Skeleton className="h-7 w-20 lg:hidden pointer-coarse:h-9" />
         <Heading level={1}>{title}</Heading>
         <div className="space-y-3">
-          <Skeleton className="h-4 w-32" />
           <div className="flex gap-2"><Skeleton className="h-7 w-32 pointer-coarse:h-9" /><Skeleton className="h-7 w-24 pointer-coarse:h-9" /></div>
           <Skeleton className="h-3 w-56 max-w-full" />
         </div>
-        <div className="space-y-4">
-          <Skeleton className="h-4 w-28" />
-          <div className="grid gap-4 xl:grid-cols-3">
-            {[0,1,2].map((index) => <div key={index} className="space-y-2"><Skeleton className="h-3 w-28" /><Skeleton className="h-2 w-full rounded-full" /></div>)}
-          </div>
+        <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,16rem),1fr))] gap-x-6 gap-y-0.5">
+          {[0,1,2].map(index => (
+            <div key={index} className="flex items-center justify-between gap-2">
+              <Skeleton className="h-3 w-16" />
+              <div className="flex gap-3 py-2">{[0,1,2,3,4].map(dot => <Skeleton key={dot} className="size-3.5 rounded-sm" />)}</div>
+            </div>
+          ))}
         </div>
         <div className="space-y-3">
           <Skeleton className="h-4 w-24" />
@@ -65,7 +66,7 @@ export function JournalEntrySkeleton({ title }: { title: string }) {
         </div>
         <div className="space-y-3">
           <Skeleton className="h-4 w-24" />
-          <div className="grid gap-4 lg:grid-cols-2">
+          <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,12.5rem),1fr))] gap-3">
             {[0,1,2,3].map(index => <div className="space-y-2" key={index}><Skeleton className="h-3 w-24" /><Skeleton className="h-7 w-48 max-w-full pointer-coarse:h-9" /></div>)}
           </div>
         </div>

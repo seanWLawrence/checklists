@@ -83,7 +83,7 @@ export const JournalFormAssetsAndContent: React.FC<{
   return (
     <>
       <section id="journal-voice" className="scroll-mt-24">
-      <Fieldset appearance="plain" legend="Voice & attachments" className="w-full">
+      <Fieldset appearance="plain" legend="Voice & attachments" legendClassName="sr-only" className="w-full">
         <JournalAssetManager
           name={assetsName}
           recorderExtras={recordingExtras}

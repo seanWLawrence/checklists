@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { createJournalAction } from "../actions/create-journal.action";
 import { updateJournalAction } from "../actions/update-journal.action";
@@ -15,7 +15,6 @@ vi.mock("../actions/create-journal.action", () => ({ createJournalAction: vi.fn(
 vi.mock("../actions/update-journal.action", () => ({ updateJournalAction: vi.fn() }));
 vi.mock("../lib/journal-audio-storage", () => ({ putQueuedJournal: vi.fn() }));
 vi.mock("../lib/download-journal-file", () => ({ downloadJournalFile: vi.fn() }));
-vi.mock("@/components/ui/slider", () => ({ Slider: () => null }));
 vi.mock("@/components/submit-button", () => ({
   SubmitButton: ({ children, disabled }: React.PropsWithChildren<{ disabled?: boolean }>) => (
     <button type="submit" disabled={disabled}>{children}</button>
@@ -77,11 +76,12 @@ test("queues an imported M4A with automatic transcription in a new journal witho
   });
   expect(screen.getByText("a.m4a")).toBeTruthy();
   expect(screen.getByText("Transcribe after save")).toBeTruthy();
+  fireEvent.click(within(screen.getByRole("group", { name: "Mood" })).getByRole("radio", { name: "5 of 5" }));
   fireEvent.click(screen.getByRole("button", { name: "Save" }));
   await waitFor(() => expect(push).toHaveBeenCalledWith("/journals/entries"));
   expect(putQueuedJournal).toHaveBeenCalledWith(expect.objectContaining({
     username: "sample",
-    fields: expect.arrayContaining([["createdAtLocal", "2026-12-30"], ["content", "Synthetic test journal"]]),
+    fields: expect.arrayContaining([["createdAtLocal", "2026-12-30"], ["content", "Synthetic test journal"], ["ratingMood", "5"], ["ratingEnergy", "3"], ["ratingProductivity", "3"]]),
     audio: [expect.objectContaining({ file: expect.objectContaining({ type: "audio/mp4" }), transcriptionMode: "auto" })],
   }), true);
   expect(createJournalAction).not.toHaveBeenCalled();

@@ -5,7 +5,7 @@ import { PencilLine, ChevronDown, ChevronLeft, ChevronRight } from "lucide-react
 
 import { Heading } from "@/components/heading";
 import { CreatedAtLocal } from "../journal.types";
-import { Slider } from "@/components/ui/slider";
+import { JournalRatingDisplay } from "../components/journal-rating-dots";
 import { loadJournalDates, loadJournalEntry } from "../components/journal-timeline-data.server";
 import { prettyDate } from "../lib/pretty-date.lib";
 import { AssetList } from "@/components/asset-list";
@@ -56,7 +56,7 @@ const Journal: React.FC<{ params: Params }> = async ({ params }) => {
             <Link href={editUrl} className={buttonVariants()}><PencilLine aria-hidden="true" /> Edit</Link>
           </header>
 
-          <Fieldset appearance="plain" legend="Voice & attachments">
+          <Fieldset appearance="plain" legend="Voice & attachments" legendClassName="sr-only">
             <JournalVoiceActions
               editUrl={editUrl}
               technicalDetails={(journal.entry.transcriptionRaw?.trim() || assets.some((asset) => asset.transcriptionMetadata)) ? (
@@ -85,17 +85,11 @@ const Journal: React.FC<{ params: Params }> = async ({ params }) => {
             ) : null}
           </Fieldset>
 
-          <Fieldset appearance="plain" legend="Daily check-in">
-            <div className="grid grid-cols-1 gap-4 xl:grid-cols-3">
-              {JOURNAL_RATING_FIELDS.map(({ key, label }) => {
-                const value = journal.checkIn.ratings?.[key];
-                return value === undefined ? (
-                  <div key={key} className="flex items-center justify-between gap-2 text-xs">
-                    <span className="font-medium">{label}</span>
-                    <span className="text-muted-foreground">Not rated</span>
-                  </div>
-                ) : <Slider key={key} label={`${label} (low to high)`} value={value} readOnly />;
-              })}
+          <Fieldset appearance="plain" legend="Daily check-in" legendClassName="sr-only">
+            <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,16rem),1fr))] gap-x-6 gap-y-0.5">
+              {JOURNAL_RATING_FIELDS.map(({ key, label }) => (
+                <JournalRatingDisplay key={key} label={label} value={journal.checkIn.ratings?.[key]} />
+              ))}
             </div>
           </Fieldset>
 
@@ -108,7 +102,7 @@ const Journal: React.FC<{ params: Params }> = async ({ params }) => {
 
           <JournalActivitySummary checkIn={journal.checkIn} />
 
-          <Fieldset appearance="plain" legend="AI insights">
+          <Fieldset appearance="plain" legend="AI insights" legendClassName="sr-only">
             {journal.analysis?.dailySummary && <p className="whitespace-pre-wrap text-sm leading-relaxed">{journal.analysis.dailySummary}</p>}
             {sentimentInfo && sentiment && (
               <p className="text-sm text-muted-foreground">

@@ -42,12 +42,12 @@ it("navigates to the saved journal on success", async () => {
 });
 
 
-it("submits edited and untouched Mira rating sliders under the original form names", async () => {
+it("submits clicked and untouched ratings under the original form names", async () => {
   vi.mocked(createJournalAction).mockResolvedValue({ date: "2026-12-20" });
   render(<JournalFormClient username="example" sortedAssets={[]} />);
-  const mood = screen.getByRole<HTMLInputElement>("slider", { name: "Mood (low to high)" });
-  expect(mood.value).toBe("3");
-  fireEvent.input(mood, { target: { value: "5" } });
+  const mood = within(screen.getByRole("group", { name: "Mood" }));
+  expect(mood.getByRole<HTMLInputElement>("radio", { name: "3 of 5" }).checked).toBe(true);
+  fireEvent.click(mood.getByRole("radio", { name: "5 of 5" }));
   const textArea = screen.getByRole<HTMLTextAreaElement>("textbox", { name: "Journal text" });
   fireEvent.submit(textArea.form!);
   await waitFor(() => expect(router.push).toHaveBeenCalledWith("/journals/2026-12-20"));
@@ -96,7 +96,8 @@ it("groups optional activity controls under the same card legend style as check-
   render(<JournalFormClient username="example" sortedAssets={[]} />);
   const activities = screen.getByRole("group", { name: "Activities" });
   const checkIn = screen.getByRole("group", { name: "Daily check-in" });
-  expect(activities.querySelector("legend")?.className).toEqual(checkIn.querySelector("legend")?.className);
+  expect(activities.querySelector("legend")?.classList.contains("sr-only")).toBe(true);
+  expect(checkIn.querySelector("legend")?.classList.contains("sr-only")).toBe(true);
   expect(activities.parentElement?.classList.contains("bg-card")).toBe(false);
   expect(checkIn.parentElement?.classList.contains("bg-card")).toBe(false);
   expect(within(activities).getByRole("group", { name: "Body" })).toBeTruthy();
