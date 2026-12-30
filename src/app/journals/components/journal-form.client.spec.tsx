@@ -61,8 +61,8 @@ it("submits edited and untouched Mira rating sliders under the original form nam
 it("submits the selected activity segment with unchanged form values", async () => {
   vi.mocked(createJournalAction).mockResolvedValue({ date: "2026-12-20" });
   render(<JournalFormClient username="example" sortedAssets={[]} />);
-  const cardio = within(screen.getByRole("radiogroup", { name: "Cardio" }));
-  fireEvent.click(cardio.getByRole("radio", { name: "A lot" }));
+  const cardio = within(screen.getByRole("group", { name: "Cardio" }));
+  fireEvent.click(cardio.getByRole("button", { name: "A lot" }));
   const textArea = screen.getByRole<HTMLTextAreaElement>("textbox", { name: "Journal text" });
   fireEvent.submit(textArea.form!);
   await waitFor(() => expect(router.push).toHaveBeenCalledWith("/journals/2026-12-20"));
@@ -100,5 +100,5 @@ it("groups optional activity controls under the same card legend style as check-
   expect(activities.parentElement?.classList.contains("bg-card")).toBe(false);
   expect(checkIn.parentElement?.classList.contains("bg-card")).toBe(false);
   expect(within(activities).getByRole("group", { name: "Body" })).toBeTruthy();
-  expect(within(activities).getByRole("radiogroup", { name: "Cardio" })).toBeTruthy();
+  expect(within(activities).getByRole("group", { name: "Cardio" })).toBeTruthy();
 });
