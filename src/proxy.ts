@@ -54,6 +54,13 @@ export async function proxy(request: NextRequest) {
 
   requestHeaders.set("x-nonce", nonce);
 
+  // Next reads the nonce from the incoming CSP when rendering its inline
+  // bootstrap and streamed React scripts. The browser must receive the same
+  // policy on the response; setting only x-nonce does not authorize them.
+  if (NODE_ENV !== "development") {
+    requestHeaders.set("Content-Security-Policy", cspHeader);
+  }
+
   const url = new URL(request.url);
   const pathname = url.pathname;
   const isLoginPage = pathname === "/login";
