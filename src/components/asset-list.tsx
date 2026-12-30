@@ -32,6 +32,7 @@ export const AssetList: React.FC<{
   ) => void;
   onCaptionChange?: (asset: AssetItemWithPreview, caption: string) => void;
   shouldShowCaptionField?: boolean;
+  showTranscriptionStatus?: boolean;
   onTranscribeClick?: (asset: AssetItemWithPreview) => void;
   transcribeStatusByFilename?: Record<string, TranscribeStatus>;
   shouldShowTranscribeButton?: (
@@ -43,6 +44,7 @@ export const AssetList: React.FC<{
   onRemoveClick,
   onCaptionChange,
   shouldShowCaptionField = true,
+  showTranscriptionStatus = false,
   onTranscribeClick,
   transcribeStatusByFilename,
   shouldShowTranscribeButton,
@@ -80,6 +82,11 @@ export const AssetList: React.FC<{
                 <p className="truncate -mb-1 space-x-1">
                   <span>{asset.caption}</span>
 
+                  {showTranscriptionStatus && asset.variant === "audio" && (
+                    <span className="rounded-md bg-muted px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground">
+                      {transcribeStatus === "loading" ? "Transcribing…" : transcribeStatus === "error" ? "Transcription failed" : asset.transcriptionMetadata || transcribeStatus === "done" ? "Transcribed" : "Audio only"}
+                    </span>
+                  )}
                   {typeof asset.fileSizeBytes === "number" && (
                     <span className="text-[10px] text-zinc-600 dark:text-zinc-400">
                       {formatFileSize({ fileSizeBytes: asset.fileSizeBytes })}

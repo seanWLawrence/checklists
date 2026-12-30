@@ -28,8 +28,9 @@ vi.mock("./journal-date-input", () => ({
   ),
 }));
 vi.mock("./journal-form-assets-and-content", () => ({
-  JournalFormAssetsAndContent: ({ recordingExtras, onRecordedAudioAction }: {
+  JournalFormAssetsAndContent: ({ recordingExtras, afterVoice, onRecordedAudioAction }: {
     recordingExtras: React.ReactNode;
+    afterVoice: React.ReactNode;
     onRecordedAudioAction?: (file: File, mode: "auto" | "skip") => void;
   }) => (
     <>
@@ -40,6 +41,7 @@ vi.mock("./journal-form-assets-and-content", () => ({
         : <p>Synchronous recorder fallback</p>}
       <textarea name="content" defaultValue="Synthetic test journal" />
       {recordingExtras}
+      {afterVoice}
     </>
   ),
 }));
@@ -71,7 +73,8 @@ test("queues an imported M4A with automatic transcription in a new journal witho
   fireEvent.change(container.querySelector('input[type="file"]')!, {
     target: { files: [new File(["synthetic"], "a.m4a", { type: "" })] },
   });
-  expect(screen.getByText(/a\.m4a · Transcribe after save/)).toBeTruthy();
+  expect(screen.getByText("a.m4a")).toBeTruthy();
+  expect(screen.getByText("Transcribe after save")).toBeTruthy();
   fireEvent.click(screen.getByRole("button", { name: "Save" }));
   await waitFor(() => expect(push).toHaveBeenCalledWith("/journals"));
   expect(putQueuedJournal).toHaveBeenCalledWith(expect.objectContaining({

@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, expect, test } from "vitest";
-import { ApiTokensSkeleton, CollectionSkeleton, EditorSkeleton, JournalCollectionSkeleton } from "./page-skeletons";
+import { ApiTokensSkeleton, CollectionSkeleton, EditorSkeleton, JournalEntrySkeleton } from "./page-skeletons";
+import JournalLoading from "@/app/journals/loading";
 import { TodayJournalCard } from "@/app/journals/components/today-journal-card";
 import { buttonVariants } from "./ui/button";
 
@@ -25,7 +26,7 @@ test("uses the same editor and API token layout widths as the real pages", () =>
 });
 
 test("keeps journal loading and its real card consistent with the emerald accent and default button", () => {
-  const { rerender, container } = render(<JournalCollectionSkeleton />);
+  const { rerender, container } = render(<JournalLoading />);
   expect(screen.getByRole("heading", { name: "Journals" })).toBeTruthy();
   expect(container.querySelector('[class*="--mobile-accent-bg"]')).toBeTruthy();
   rerender(<TodayJournalCard />);
@@ -33,4 +34,12 @@ test("keeps journal loading and its real card consistent with the emerald accent
   expect(link.classList.contains("h-7")).toBe(true);
   expect(link.classList.contains("pointer-coarse:h-9")).toBe(true);
   expect(buttonVariants().includes("h-7")).toBe(true);
+});
+
+
+test("entry loading preserves the journal workspace and hides its timeline on phones", () => {
+  const {container} = render(<JournalEntrySkeleton title="Edit journal" />);
+  expect(screen.getByRole("heading", {name: "Edit journal"})).toBeTruthy();
+  expect(container.querySelector("aside")?.classList.contains("hidden")).toBe(true);
+  expect(container.querySelector("aside")?.classList.contains("lg:block")).toBe(true);
 });

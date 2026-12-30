@@ -1,12 +1,12 @@
-import React from "react";
 import { EitherAsync } from "purify-ts/EitherAsync";
 import Link from "next/link";
+import MarkdownIt from "markdown-it";
+import { Mic, FileAudio, PencilLine, ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
 
 import { Heading } from "@/components/heading";
 import { CreatedAtLocal } from "../journal.types";
 import { Slider } from "@/components/ui/slider";
-import { groupJournalContentSections } from "./group-journal-content-sections";
-import { getJournal } from "../model/get-journal.model";
+import { loadJournalDates, loadJournalEntry } from "../components/journal-timeline-data.server";
 import { prettyDate } from "../lib/pretty-date.lib";
 import { RelativeTime } from "@/components/relative-time";
 import { AssetList } from "@/components/asset-list";
@@ -14,377 +14,149 @@ import { Fieldset } from "@/components/fieldset";
 import { getPresignedGetObjectUrl } from "@/lib/aws/s3/get-presigned-get-object-url";
 import { getJournalCheckInDisplayGroups, JOURNAL_RATING_FIELDS } from "../lib/journal-check-in";
 import { getJournalAssetResponseContentType } from "../lib/get-journal-asset-response-content-type.lib";
-import { LinkButton } from "@/components/link-button";
+import { buttonVariants } from "@/components/ui/button";
 import { getSentimentValenceInfo } from "../lib/get-sentiment-valence-info.lib";
-import { getAllCreatedAtLocals } from "../model/get-all-created-at-locals.model";
 import { getAdjacentCreatedAtLocals } from "../lib/get-adjacent-created-at-locals.lib";
+import { JournalWorkspace } from "../components/journal-workspace.server";
 
-const prettifyContent = (content: string): React.ReactNode | undefined => {
-  const sections = groupJournalContentSections(content).extract();
-
-  if (!sections || sections.length === 0) {
-    return undefined;
-  }
-
-  return (
-    <div className="space-y-3">
-      {sections.map((section, index) => {
-        return (
-          <div key={`${section.heading}-${index}`} className="space-y-1">
-            <Heading level={3}>{section.heading}</Heading>
-
-            <ul>
-              {section.children.map((row, index) => (
-                <li className="list-disc ml-4 text-sm" key={`${row}-${index}`}>
-                  {row}
-                </li>
-              ))}
-            </ul>
-          </div>
-        );
-      })}
-    </div>
-  );
-};
-
-const getActivityAmountInfo = (value: "some" | "medium" | "aLot") => {
-  switch (value) {
-    case "some":
-      return {
-        label: "Some",
-        dotsFilled: 1,
-      };
-    case "medium":
-      return {
-        label: "Medium",
-        dotsFilled: 2,
-      };
-    case "aLot":
-      return {
-        label: "A lot",
-        dotsFilled: 3,
-      };
-  }
-};
-
-const activityAmountOrder = ["some", "medium", "aLot"] as const;
-const viceAmountOrder = ["some", "medium", "aLot"] as const;
-
-const ActivityAmountDots: React.FC<{
-  value: "some" | "medium" | "aLot";
-  activeDotClassName?: string;
-}> = ({ value, activeDotClassName = "bg-emerald-600" }) => {
-  const amountInfo = getActivityAmountInfo(value);
-
-  return (
-    <div
-      className="flex items-center gap-1"
-      aria-label={`${amountInfo.label} activity amount`}
-      title={amountInfo.label}
-    >
-      {Array.from({ length: amountInfo.dotsFilled }).map((_, index) => (
-        <span
-          key={index}
-          className={`inline-block h-2.5 w-2.5 rounded-full ${activeDotClassName}`}
-        />
-      ))}
-    </div>
-  );
-};
+const markdown = new MarkdownIt({ html: false, breaks: true });
+const amountLabels = { some: "Some", medium: "Medium", aLot: "A lot" } as const;
 
 type Params = Promise<{ createdAtLocal: string }>;
 
-const Journal: React.FC<{ params: Params }> = async (props) => {
-  const params = await props.params;
-
+const Journal: React.FC<{ params: Params }> = async ({ params }) => {
   const page = await EitherAsync(async ({ liftEither, fromPromise }) => {
-    const createdAtLocal = await liftEither(
-      CreatedAtLocal.decode(params.createdAtLocal),
-    );
-
-    const journal = await fromPromise(getJournal(createdAtLocal));
-    const allCreatedAtLocals = await fromPromise(getAllCreatedAtLocals());
-    const { previousCreatedAtLocal, nextCreatedAtLocal } =
-      getAdjacentCreatedAtLocals({
-        createdAtLocal: journal.createdAtLocal,
-        createdAtLocals: allCreatedAtLocals,
-      });
-    const assets = journal.entry.assets ?? [];
-    const prettyContent = prettifyContent(journal.entry.content ?? "");
-    const activityGroups = getJournalCheckInDisplayGroups({
-      checkIn: journal.checkIn,
+    const createdAtLocal = await liftEither(CreatedAtLocal.decode((await params).createdAtLocal));
+    const journal = await liftEither(await loadJournalEntry(createdAtLocal));
+    const allCreatedAtLocals = (await loadJournalDates()).orDefault([]);
+    const { previousCreatedAtLocal, nextCreatedAtLocal } = getAdjacentCreatedAtLocals({
+      createdAtLocal: journal.createdAtLocal,
+      createdAtLocals: allCreatedAtLocals,
     });
-    const activityItems = activityGroups
-      .filter((group) => group.key !== "vices")
-      .flatMap((group) => group.items);
-    const viceItems = activityGroups
-      .filter((group) => group.key === "vices")
-      .flatMap((group) => group.items);
 
-    const assetUrls = await fromPromise(
-      EitherAsync.all(
-        assets.map((asset) => {
-          return EitherAsync(async ({ fromPromise }) => {
-            const previewUrl = await fromPromise(
-              getPresignedGetObjectUrl({
-                filename: asset.filename,
-                responseContentType: getJournalAssetResponseContentType({
-                  filename: asset.filename,
-                }),
-              }),
-            );
-
-            return { asset, previewUrl };
-          });
-        }),
-      ),
-    );
+    const assets = journal.entry.assets ?? [];
+    const content = journal.entry.content?.trim();
+    const activityGroups = getJournalCheckInDisplayGroups({ checkIn: journal.checkIn });
+    const assetUrls = await fromPromise(EitherAsync.all(assets.map((asset) =>
+      EitherAsync(async ({ fromPromise }) => {
+        const previewUrl = await fromPromise(getPresignedGetObjectUrl({
+          filename: asset.filename,
+          responseContentType: getJournalAssetResponseContentType({ filename: asset.filename }),
+        }));
+        return { asset, previewUrl };
+      }),
+    )));
+    const sentiment = journal.analysis?.sentiment;
+    const sentimentInfo = sentiment ? getSentimentValenceInfo(sentiment.valence) : undefined;
+    const editUrl = `/journals/${createdAtLocal}/edit`;
 
     return (
-      <main className="space-y-2 max-w-prose md:mx-auto md:max-w-3xl md:space-y-5">
-        <div className="flex flex-col space-y-1 pb-4">
-          <div className="flex space-x-2 items-center">
-            <Heading level={1}>{prettyDate(journal.createdAtLocal)}</Heading>
+      <JournalWorkspace selectedDate={createdAtLocal}>
+        <article className="min-w-0 space-y-4 md:space-y-5">
+          <header className="flex flex-wrap items-start justify-between gap-3">
+            <div className="min-w-0 space-y-1">
+              <p className="text-xs font-semibold uppercase tracking-widest text-link">Daily journal</p>
+              <Heading level={1}>{prettyDate(journal.createdAtLocal)}</Heading>
+              <RelativeTime date={journal.updatedAtIso} />
+            </div>
+            <Link href={editUrl} className={buttonVariants()}><PencilLine aria-hidden="true" /> Edit</Link>
+          </header>
 
-            <Link
-              className="underline underline-offset-2 text-xs"
-              href={`/journals/${journal.createdAtLocal}/edit`}
-            >
-              Edit
-            </Link>
-          </div>
-
-          <RelativeTime date={journal.updatedAtIso} />
-        </div>
-
-        <Fieldset legend="AI analysis">
-          <div className="space-y-2 text-sm">
-            {journal.analysis?.dailySummary && (
-              <div>
-                <p className="text-xs uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
-                  Daily summary
-                </p>
-                <p>{journal.analysis.dailySummary}</p>
+          <Fieldset legend="Voice & attachments">
+            <div className="flex flex-wrap items-center gap-2">
+              <Link href={`${editUrl}?focus=record`} className={buttonVariants({ variant: "outline" })}><Mic aria-hidden="true" /> Record</Link>
+              <Link href={`${editUrl}?focus=import`} className={buttonVariants({ variant: "outline" })}><FileAudio aria-hidden="true" /> Import</Link>
+            </div>
+            {assetUrls.length > 0 ? (
+              <AssetList showTranscriptionStatus assets={assetUrls.map(({ asset, previewUrl }) => ({ ...asset, previewUrl }))} />
+            ) : <p className="text-sm text-muted-foreground">No recordings or attachments yet.</p>}
+            {(journal.entry.transcriptionRaw?.trim() || assets.some((asset) => asset.transcriptionMetadata)) && (
+              <div className="space-y-2 rounded-lg bg-muted/40 p-3">
+                {journal.entry.transcriptionRaw?.trim() && (
+                  <details className="group text-sm">
+                    <summary className="flex cursor-pointer list-none items-center gap-2 font-medium [&::-webkit-details-marker]:hidden">
+                      <ChevronDown aria-hidden="true" className="size-4 -rotate-90 text-muted-foreground transition-transform group-open:rotate-0" /> View raw transcription
+                    </summary>
+                    <pre className="mt-2 whitespace-pre-wrap break-words text-xs text-muted-foreground">{journal.entry.transcriptionRaw}</pre>
+                  </details>
+                )}
+                {assets.filter((asset) => asset.transcriptionMetadata).map((asset) => (
+                  <details className="group text-sm" key={asset.filename}>
+                    <summary className="flex cursor-pointer list-none items-center gap-2 break-all text-muted-foreground [&::-webkit-details-marker]:hidden">
+                      <ChevronDown aria-hidden="true" className="size-4 shrink-0 -rotate-90 transition-transform group-open:rotate-0" /> {asset.filename} metadata
+                    </summary>
+                    <pre className="mt-2 whitespace-pre-wrap break-words text-xs">{JSON.stringify(asset.transcriptionMetadata, null, 2)}</pre>
+                  </details>
+                ))}
               </div>
             )}
+          </Fieldset>
 
-            {journal.analysis?.sentiment && (
-              <div>
-                <p className="text-xs uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
-                  Sentiment
-                </p>
-                {(() => {
-                  const valenceInfo = getSentimentValenceInfo(
-                    journal.analysis.sentiment.valence,
-                  );
-                  const confidenceText =
-                    typeof journal.analysis.sentiment.confidence === "number"
-                      ? ` / Confidence ${Math.round(journal.analysis.sentiment.confidence * 100)}%`
-                      : "";
-                  const tooltip = `Valence ${journal.analysis.sentiment.valence.toFixed(2)}${confidenceText}`;
-
-                  return (
-                    <p>
-                      <span
-                        className={`font-medium ${valenceInfo.className}`}
-                        title={tooltip}
-                      >
-                        {valenceInfo.label}
-                      </span>
-                    </p>
-                  );
-                })()}
-              </div>
-            )}
-
-            {!journal.analysis?.dailySummary &&
-              !journal.analysis?.sentiment && (
-                <p className="text-zinc-600 dark:text-zinc-300">
-                  No AI analysis yet.
-                </p>
-              )}
-          </div>
-        </Fieldset>
-
-        <Fieldset legend="Ratings">
-          {JOURNAL_RATING_FIELDS.map(({ key, label }) => {
-            const value = journal.checkIn.ratings?.[key];
-            return value === undefined ? (
-              <div key={key} className="flex items-center justify-between gap-2 text-xs">
-                <span className="font-medium">{label}</span>
-                <span className="text-muted-foreground">Not rated</span>
-              </div>
-            ) : (
-              <Slider key={key} label={`${label} (low to high)`} value={value} readOnly />
-            );
-          })}
-        </Fieldset>
-
-        <Fieldset legend="Activities">
-          <div className="space-y-3">
-            {activityAmountOrder.map((activityAmount) => {
-              const items = activityItems.filter(
-                (item) => item.value === activityAmount,
-              );
-
-              if (items.length === 0) {
-                return null;
-              }
-
-              return (
-                <div key={activityAmount} className="space-y-1">
-                  <div className="flex items-center gap-2 text-xs uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
-                    <ActivityAmountDots
-                      value={activityAmount}
-                      activeDotClassName={
-                        activityAmount === "some"
-                          ? "bg-emerald-300"
-                          : activityAmount === "medium"
-                            ? "bg-emerald-400"
-                            : "bg-emerald-600"
-                      }
-                    />
-                    <span>{getActivityAmountInfo(activityAmount).label}</span>
+          <Fieldset legend="Daily check-in">
+            <div className="grid grid-cols-1 gap-4 xl:grid-cols-3">
+              {JOURNAL_RATING_FIELDS.map(({ key, label }) => {
+                const value = journal.checkIn.ratings?.[key];
+                return value === undefined ? (
+                  <div key={key} className="flex items-center justify-between gap-2 text-xs">
+                    <span className="font-medium">{label}</span>
+                    <span className="text-muted-foreground">Not rated</span>
                   </div>
-
-                  <ul className="flex flex-wrap gap-2">
-                    {items.map((item) => (
-                      <li
-                        key={item.key}
-                        className="rounded-md bg-muted px-3 py-1.5 text-sm text-foreground"
-                      >
-                        {item.label}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              );
-            })}
-          </div>
-        </Fieldset>
-
-        {viceItems.length > 0 && (
-          <Fieldset legend="Vices">
-            <div className="space-y-3">
-              {viceAmountOrder.map((activityAmount) => {
-                const items = viceItems.filter(
-                  (item) => item.value === activityAmount,
-                );
-
-                if (items.length === 0) {
-                  return null;
-                }
-
-                return (
-                  <div key={activityAmount} className="space-y-1">
-                    <div className="flex items-center gap-2 text-xs uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
-                      <ActivityAmountDots
-                        value={activityAmount}
-                        activeDotClassName={
-                          activityAmount === "aLot"
-                            ? "bg-red-600"
-                            : activityAmount === "medium"
-                              ? "bg-amber-600"
-                              : "bg-yellow-500"
-                        }
-                      />
-                      <span>{getActivityAmountInfo(activityAmount).label}</span>
-                    </div>
-
-                    <ul className="flex flex-wrap gap-2">
-                      {items.map((item) => (
-                        <li
-                          key={item.key}
-                          className="rounded-md bg-muted px-3 py-1.5 text-sm text-foreground"
-                        >
-                          {item.label}
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                );
+                ) : <Slider key={key} label={`${label} (low to high)`} value={value} readOnly />;
               })}
             </div>
           </Fieldset>
-        )}
 
-        {assetUrls.length > 0 && (
-          <Fieldset legend="Assets">
-            <AssetList
-              assets={assetUrls.map(({ asset, previewUrl }) => ({
-                ...asset,
-                previewUrl,
-              }))}
-            />
+          <Fieldset legend="Journal">
+            {content ? (
+              <div className="prose prose-sm max-w-none break-words dark:prose-invert prose-headings:font-semibold prose-pre:overflow-x-auto prose-img:max-w-full" dangerouslySetInnerHTML={{ __html: markdown.render(content) }} />
+            ) : <p className="text-sm text-muted-foreground">Nothing written yet.</p>}
+            <Link href={`${editUrl}?focus=write`} className={buttonVariants({ variant: "ghost" })}><PencilLine aria-hidden="true" /> {content ? "Edit writing" : "Write a thought"}</Link>
           </Fieldset>
-        )}
 
-        {!!prettyContent && (
-          <Fieldset legend="Content">
-            <div className="space-y-1">{prettyContent}</div>
-          </Fieldset>
-        )}
+          <section className="space-y-3">
+            <Heading level={2}>Activities</Heading>
+            {activityGroups.length === 0 ? (
+              <p className="text-sm text-muted-foreground">No activities logged.</p>
+            ) : activityGroups.map((group) => (
+              <Fieldset key={group.key} legend={group.label}>
+                <ul className="grid gap-2 sm:grid-cols-2">
+                  {group.items.map((item) => (
+                    <li key={item.key} className="flex min-w-0 items-center justify-between gap-2 py-1">
+                      <span className="text-sm">{item.label}</span>
+                      <span className="shrink-0 rounded-md bg-muted px-2 py-1 text-xs font-medium text-muted-foreground">{amountLabels[item.value]}</span>
+                    </li>
+                  ))}
+                </ul>
+              </Fieldset>
+            ))}
+          </section>
 
-        {(journal.entry.transcriptionRaw?.trim() ||
-          (journal.entry.assets ?? []).some(
-            (asset) => asset.transcriptionMetadata,
-          )) && (
-          <Fieldset legend="Transcription">
-            <div className="space-y-2">
-              {journal.entry.transcriptionRaw?.trim() && (
-                <details className="text-sm">
-                  <summary className="cursor-pointer select-none text-zinc-700 dark:text-zinc-300">
-                    View raw transcription
-                  </summary>
-
-                  <pre className="mt-2 whitespace-pre-wrap break-words rounded-md p-2 text-xs bg-muted/50">
-                    {journal.entry.transcriptionRaw}
-                  </pre>
-                </details>
-              )}
-
-              {(journal.entry.assets ?? [])
-                .filter((asset) => asset.transcriptionMetadata)
-                .map((asset) => (
-                  <details className="text-sm" key={asset.filename}>
-                    <summary className="cursor-pointer select-none text-zinc-700 dark:text-zinc-300">
-                      {asset.filename} metadata
-                    </summary>
-
-                    <pre className="mt-2 whitespace-pre-wrap break-words rounded-md p-2 text-xs bg-muted/50">
-                      {JSON.stringify(asset.transcriptionMetadata, null, 2)}
-                    </pre>
-                  </details>
-                ))}
-            </div>
-          </Fieldset>
-        )}
-
-        {(previousCreatedAtLocal || nextCreatedAtLocal) && (
-          <div className="flex items-center justify-between gap-2 pt-2">
-            {previousCreatedAtLocal ? (
-              <LinkButton href={`/journals/${previousCreatedAtLocal}`}>
-                Previous (
-                {prettyDate(previousCreatedAtLocal, { withYear: false })})
-              </LinkButton>
-            ) : (
-              <div />
+          <Fieldset legend="AI insights">
+            {journal.analysis?.dailySummary && <p className="whitespace-pre-wrap text-sm leading-relaxed">{journal.analysis.dailySummary}</p>}
+            {sentimentInfo && sentiment && (
+              <p className="text-sm text-muted-foreground">
+                Sentiment: <span className={sentimentInfo.className} title={`Valence ${sentiment.valence.toFixed(2)}${typeof sentiment.confidence === "number" ? ` / Confidence ${Math.round(sentiment.confidence * 100)}%` : ""}`}>{sentimentInfo.label}</span>
+              </p>
             )}
+            {!journal.analysis?.dailySummary && !sentiment && <p className="text-sm text-muted-foreground">No AI analysis yet.</p>}
+          </Fieldset>
 
-            {nextCreatedAtLocal && (
-              <LinkButton href={`/journals/${nextCreatedAtLocal}`}>
-                Next ({prettyDate(nextCreatedAtLocal, { withYear: false })})
-              </LinkButton>
-            )}
-          </div>
-        )}
-      </main>
+          {(previousCreatedAtLocal || nextCreatedAtLocal) && (
+            <nav aria-label="Adjacent entries" className="flex flex-wrap items-center justify-between gap-2 pt-2">
+              {previousCreatedAtLocal ? <Link href={`/journals/${previousCreatedAtLocal}`} className={buttonVariants({ variant: "ghost" })}><ChevronLeft aria-hidden="true" /> {prettyDate(previousCreatedAtLocal, { withYear: false })}</Link> : <span />}
+              {nextCreatedAtLocal && <Link href={`/journals/${nextCreatedAtLocal}`} className={buttonVariants({ variant: "ghost" })}>{prettyDate(nextCreatedAtLocal, { withYear: false })} <ChevronRight aria-hidden="true" /></Link>}
+            </nav>
+          )}
+        </article>
+      </JournalWorkspace>
     );
-  })
-    .mapLeft((e) => {
-      return <p>{String(e)}</p>;
-    })
-    .run();
+  }).mapLeft((error) => (
+    <div className="space-y-3">
+      <Heading level={1}>Journal</Heading>
+      <p role="alert" className="text-sm text-muted-foreground">Couldn’t load this entry: {String(error)}</p>
+      <Link href="/journals" className={buttonVariants({ variant: "outline" })}>Back to journals</Link>
+    </div>
+  )).run();
 
   return page.extract();
 };

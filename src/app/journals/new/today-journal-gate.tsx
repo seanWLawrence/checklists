@@ -6,8 +6,9 @@ import Link from "next/link";
 import { Button } from "@/components/button";
 import { journalExistsAction } from "../actions/journal-exists.action";
 import { CreatedAtLocal } from "../journal.types";
+import type { JournalEntryFocus } from "../lib/journal-entry-focus";
 
-export function TodayJournalGate({ children }: { children: React.ReactNode }) {
+export function TodayJournalGate({ children, focus }: { children: React.ReactNode; focus?: JournalEntryFocus }) {
   const router = useRouter();
   const [status, setStatus] = useState<"checking" | "new" | "error">("checking");
   const [attempt, setAttempt] = useState(0);
@@ -17,13 +18,13 @@ export function TodayJournalGate({ children }: { children: React.ReactNode }) {
     const today = CreatedAtLocal.decode(new Date()).extract();
     void journalExistsAction(today).then((exists) => {
       if (cancelled) return;
-      if (exists) router.replace(`/journals/${today}/edit`);
+      if (exists) router.replace(`/journals/${today}/edit${focus ? `?focus=${focus}` : ""}`);
       else setStatus("new");
     }).catch(() => {
       if (!cancelled) setStatus("error");
     });
     return () => { cancelled = true; };
-  }, [router, attempt]);
+  }, [router, attempt, focus]);
 
   if (status === "new") return children;
   return (

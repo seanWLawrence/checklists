@@ -88,6 +88,7 @@ export const AssetManager: React.FC<{
   shouldEnableTranscription?: boolean;
   shouldShowRecorder?: boolean;
   recorderFirst?: boolean;
+  recorderExtras?: React.ReactNode;
   shouldShowCaptionField?: boolean;
   shouldHideAddFilesWhenHasAssets?: boolean;
   shouldShowRecorderTranscribeOption?: boolean;
@@ -104,6 +105,7 @@ export const AssetManager: React.FC<{
   shouldEnableTranscription = Boolean(onTranscribeChangeAction),
   shouldShowRecorder = true,
   recorderFirst = false,
+  recorderExtras,
   shouldShowCaptionField = true,
   shouldHideAddFilesWhenHasAssets = false,
   shouldShowRecorderTranscribeOption = true,
@@ -466,6 +468,7 @@ export const AssetManager: React.FC<{
   return (
     <div className="space-y-4">
       {recorderFirst && recorder}
+      {recorderFirst && recorderExtras}
       <input
         ref={inputRef}
         type="file"
@@ -540,6 +543,7 @@ export const AssetManager: React.FC<{
 
       <AssetList
         assets={uploadedAssets}
+        showTranscriptionStatus={recorderFirst}
         onRemoveClick={onRemoveClick}
         onCaptionChange={onCaptionChange}
         shouldShowCaptionField={shouldShowCaptionField}

@@ -1,9 +1,14 @@
 "use client";
 
-import { useRef, useState, useSyncExternalStore, useTransition } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Slider } from "@/components/ui/slider";
 import { Button } from "@/components/button";
+import { Mic, FileAudio, PencilLine, Activity, ListChecks } from "lucide-react";
+import { useUnsavedChangesConfirmation } from "@/hooks/use-unsaved-changes-confirmation";
+import { prettyDate } from "../lib/pretty-date.lib";
+import type { JournalEntryFocus } from "../lib/journal-entry-focus";
+import { JournalActivityGroup } from "./journal-activity-group";
 import { putQueuedJournal } from "../lib/journal-audio-storage";
 import { downloadJournalFile } from "../lib/download-journal-file";
 import type { QueuedAudio } from "../lib/journal-audio-outbox";
@@ -18,7 +23,6 @@ import { updateJournalAction } from "../actions/update-journal.action";
 import { Fieldset } from "@/components/fieldset";
 import { JournalFormAssetsAndContent } from "./journal-form-assets-and-content";
 import {
-  JOURNAL_ACTIVITY_AMOUNT_OPTIONS,
   JOURNAL_ACTIVITY_GROUPS,
   JOURNAL_RATING_FIELDS,
 } from "../lib/journal-check-in";
@@ -52,7 +56,9 @@ export const JournalFormClient: React.FC<{
   journal?: Journal;
   sortedAssets: SortedAssetItem[];
   username: string;
-}> = ({ journal, sortedAssets, username }) => {
+  focus?: JournalEntryFocus;
+  today?: boolean;
+}> = ({ journal, sortedAssets, username, focus, today }) => {
   const router = useRouter();
   const canQueueAudio = useSyncExternalStore(
     subscribeToAudioCapability,
@@ -62,6 +68,9 @@ export const JournalFormClient: React.FC<{
   const audioRef = useRef<QueuedAudio[]>([]);
   const committing = useRef(false);
   const importRef = useRef<HTMLInputElement>(null);
+  const formRef = useRef<HTMLFormElement>(null);
+  const initialFields = useRef<string | null>(null);
+  const didFocus = useRef(false);
   const [audio, setAudio] = useState<QueuedAudio[]>([]);
   const [audioError, setAudioError] = useState("");
   const [localSaveFailed, setLocalSaveFailed] = useState(false);
@@ -84,6 +93,36 @@ export const JournalFormClient: React.FC<{
   const [isTranscribing, setIsTranscribing] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
   const [isRecording, setIsRecording] = useState(false);
+
+  useEffect(() => {
+    if (formRef.current && initialFields.current === null) {
+      initialFields.current = JSON.stringify(Array.from(new FormData(formRef.current).entries()));
+    }
+  }, []);
+
+  useUnsavedChangesConfirmation({
+    formRef,
+    getIsDirty: () => {
+      if (audioRef.current.length > 0 || isRecording || isTranscribing || isUploading || savingOnDevice) return true;
+      if (!formRef.current || initialFields.current === null) return false;
+      return JSON.stringify(Array.from(new FormData(formRef.current).entries())) !== initialFields.current;
+    },
+  });
+
+  useEffect(() => {
+    if (!focus || didFocus.current) return;
+    if (focus === "import" && !canQueueAudio) return;
+    const section = document.getElementById(focus === "write" ? "journal-writing" : "journal-voice");
+    if (!section) return;
+    didFocus.current = true;
+    section.scrollIntoView?.({ block: "start" });
+    if (focus === "write") section.querySelector("textarea")?.focus({ preventScroll: true });
+    if (focus === "import") document.getElementById("journal-import-audio")?.focus({ preventScroll: true });
+  }, [focus, canQueueAudio]);
+
+  const jumpTo = (target: string) => {
+    document.getElementById(target)?.scrollIntoView?.({ block: "start" });
+  };
 
   const onSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -155,16 +194,20 @@ export const JournalFormClient: React.FC<{
   };
 
   return (
-    <div className="space-y-2 max-w-prose md:mx-auto md:max-w-3xl md:space-y-5">
-      <div className="flex space-x-1 items-center">
-        <Heading level={1}>{journal ? "Edit" : "New"} journal</Heading>
-
+    <div className="min-w-0 space-y-4 md:space-y-5">
+      <header className="flex items-start justify-between gap-3">
+        <div className="min-w-0 space-y-1">
+          <p className="text-xs font-semibold uppercase tracking-widest text-link">{journal ? "Editing entry" : "Daily journal"}</p>
+          <Heading level={1}>{journal ? prettyDate(journal.createdAtLocal) : today ? "Today’s journal" : "New journal"}</Heading>
+          <p className="text-sm text-muted-foreground">Record a thought, write freely, or check in with yourself.</p>
+        </div>
         {journal && <DeleteJournalForm journal={journal} />}
-      </div>
+      </header>
 
       <form
+        ref={formRef}
         method="post"
-        className="space-y-2 md:space-y-4"
+        className="space-y-4 md:space-y-5"
         onSubmit={onSubmit}
       >
         {journal && (
@@ -192,6 +235,18 @@ export const JournalFormClient: React.FC<{
           />
         )}
 
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <Label label="Journal date" className="max-w-48">
+            <JournalDateInput name="createdAtLocal" required defaultValue={journal?.createdAtLocal} />
+          </Label>
+          <nav aria-label="Jump to section" className="flex flex-wrap gap-1">
+            <Button variant="ghost" onClick={() => jumpTo("journal-voice")}><Mic aria-hidden="true" /> Voice</Button>
+            <Button variant="ghost" onClick={() => jumpTo("journal-ratings")}><Activity aria-hidden="true" /> Check-in</Button>
+            <Button variant="ghost" onClick={() => jumpTo("journal-writing")}><PencilLine aria-hidden="true" /> Write</Button>
+            <Button variant="ghost" onClick={() => jumpTo("journal-activities")}><ListChecks aria-hidden="true" /> Activities</Button>
+          </nav>
+        </div>
+
         <JournalFormAssetsAndContent
           initialContent={journal?.entry.content ?? ""}
           initialTranscriptionRaw={journal?.entry.transcriptionRaw ?? ""}
@@ -201,6 +256,23 @@ export const JournalFormClient: React.FC<{
           onUploadingChangeAction={setIsUploading}
           onRecordingChangeAction={setIsRecording}
           onRecordedAudioAction={canQueueAudio ? addAudio : undefined}
+          afterVoice={
+            <section id="journal-ratings" className="scroll-mt-24">
+              <Fieldset legend="Daily check-in">
+                <div className="grid grid-cols-1 gap-4 xl:grid-cols-3">
+                  {JOURNAL_RATING_FIELDS.map(({ formName, key, label }) => (
+                    <Slider
+                      key={formName}
+                      label={`${label} (low to high)`}
+                      name={formName}
+                      defaultValue={journal?.checkIn.ratings?.[key] ?? 3}
+                      required
+                    />
+                  ))}
+                </div>
+              </Fieldset>
+            </section>
+          }
           recordingExtras={
             <div className="space-y-2">
               {(canQueueAudio || audio.length > 0) && (
@@ -222,15 +294,15 @@ export const JournalFormClient: React.FC<{
                       addAudio(format === file.type ? file : new File([file], file.name, { type: format }), "auto");
                     }}
                   />
-                  <Button type="button" variant="outline" disabled={savingOnDevice} onClick={() => importRef.current?.click()}>
-                    Import audio to transcribe
+                  <Button id="journal-import-audio" type="button" variant="outline" disabled={savingOnDevice} onClick={() => importRef.current?.click()}>
+                    <FileAudio aria-hidden="true" /> Import audio to transcribe
                   </Button>
-                  <p className="text-xs text-zinc-600 dark:text-zinc-400">
+                  <p className="text-xs text-muted-foreground">
                     For locked-screen recording on iPhone, record in Voice Memos, save to Files, then import here.
                   </p>
                   {audio.map(({ file, transcriptionMode }, index) => (
-                    <div key={index} className="flex flex-wrap items-center gap-2 text-sm">
-                      <span>{file.name} · {transcriptionMode === "auto" ? "Transcribe after save" : "Audio only"}</span>
+                    <div key={index} className="flex flex-wrap items-center gap-2 rounded-lg bg-muted/50 p-2 text-sm">
+                      <span className="min-w-0 flex-1 break-all">{file.name}<span className="block text-xs text-muted-foreground">{transcriptionMode === "auto" ? "Transcribe after save" : "Audio only"}</span></span>
                       {localSaveFailed && (
                         <Button type="button" variant="outline" onClick={() => downloadJournalFile(file)}>
                           Download audio
@@ -251,88 +323,20 @@ export const JournalFormClient: React.FC<{
           }
         />
 
-        <Fieldset legend="Date">
-          <Label label="Journal date" className="max-w-min">
-            <JournalDateInput
-              name="createdAtLocal"
-              required
-              defaultValue={journal?.createdAtLocal}
-            />
-          </Label>
-        </Fieldset>
-
-        <Fieldset legend={"Ratings"}>
-          {JOURNAL_RATING_FIELDS.map(({ formName, key, label }) => (
-            <Slider
-              key={formName}
-              label={`${label} (low to high)`}
-              name={formName}
-              defaultValue={journal?.checkIn.ratings?.[key] ?? 3}
-              required
-            />
+        <section id="journal-activities" className="scroll-mt-24 space-y-3">
+          <div className="space-y-1">
+            <Heading level={2}>Activities</Heading>
+            <p className="text-sm text-muted-foreground">Tap a level for each activity. Everything is optional.</p>
+          </div>
+          {JOURNAL_ACTIVITY_GROUPS.map((group) => (
+            <Fieldset key={group.key} legend={group.label}>
+              <JournalActivityGroup group={group} checkIn={journal?.checkIn} />
+            </Fieldset>
           ))}
-        </Fieldset>
+        </section>
 
-        {JOURNAL_ACTIVITY_GROUPS.map((group) => (
-          <Fieldset key={group.key} legend={group.label}>
-            <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
-              {group.fields.map((field) => {
-                const groupValues = journal?.checkIn[group.key] as
-                  | Record<string, string | undefined>
-                  | undefined;
-                const selectedValue = groupValues?.[field.key] ?? "";
-
-                return (
-                  <div
-                    key={field.formName}
-                    className="space-y-2 py-1"
-                  >
-                    <p className="text-xs text-zinc-600 dark:text-zinc-300">
-                      {field.label}
-                    </p>
-
-                    <div className="flex flex-wrap gap-3">
-                      <label className="flex items-center gap-2 text-xs">
-                        <input
-                          type="radio"
-                          name={field.formName}
-                          value=""
-                          defaultChecked={selectedValue === ""}
-                          className="accent-[var(--link)]"
-                        />
-                        <span>None</span>
-                      </label>
-
-                      {JOURNAL_ACTIVITY_AMOUNT_OPTIONS.map((value) => (
-                        <label
-                          key={value}
-                          className="flex items-center gap-2 text-xs"
-                        >
-                          <input
-                            type="radio"
-                            name={field.formName}
-                            value={value}
-                            defaultChecked={selectedValue === value}
-                            className="accent-[var(--link)]"
-                          />
-                          <span>
-                            {value === "some"
-                              ? "Some"
-                              : value === "aLot"
-                                ? "A lot"
-                                : "Medium"}
-                          </span>
-                        </label>
-                      ))}
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </Fieldset>
-        ))}
-
-        <div className="sticky bottom-[var(--mobile-nav-clearance)] z-10 flex w-full justify-end gap-2 bg-background/95 py-2 backdrop-blur">
+        <div className="sticky bottom-[var(--mobile-nav-clearance)] z-10 flex w-full flex-wrap items-center justify-end gap-3 rounded-lg bg-background/95 px-1 py-2 backdrop-blur">
+          {audio.length > 0 && <span className="mr-auto text-xs text-muted-foreground">{audio.length} {audio.length === 1 ? "recording" : "recordings"} ready to save</span>}
           {saveError && <p role="alert" className="text-sm text-rose-600">{saveError}</p>}
           <SubmitButton type="submit" variant="primary" className="min-w-24" disabled={savingOnDevice || savingToServer}>
             {savingOnDevice ? "Saving on device…" : savingToServer ? "Saving…" : "Save"}

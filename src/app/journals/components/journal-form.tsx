@@ -5,11 +5,14 @@ import { getPresignedGetObjectUrl } from "@/lib/aws/s3/get-presigned-get-object-
 import { Journal } from "../journal.types";
 import { getJournalAssetResponseContentType } from "../lib/get-journal-asset-response-content-type.lib";
 import { validateUserLoggedIn } from "@/lib/auth/validate-user-logged-in";
+import type { JournalEntryFocus } from "../lib/journal-entry-focus";
 import { JournalFormClient } from "./journal-form.client";
 
 export const JournalForm: React.FC<{
   journal?: Journal;
-}> = async ({ journal }) => {
+  focus?: JournalEntryFocus;
+  today?: boolean;
+}> = async ({ journal, focus, today }) => {
   const response = await EitherAsync(async ({ fromPromise }) => {
     const user = await fromPromise(validateUserLoggedIn({}));
     const sortedAssets = await fromPromise(
@@ -33,10 +36,10 @@ export const JournalForm: React.FC<{
       ),
     );
 
-    return <JournalFormClient journal={journal} sortedAssets={sortedAssets} username={user.username} />;
+    return <JournalFormClient journal={journal} sortedAssets={sortedAssets} username={user.username} focus={focus} today={today} />;
   }).mapLeft((error) => {
     return (
-      <main>
+      <div>
         <section className="space-y-3">
           <Heading level={1}>Journal</Heading>
 
@@ -48,7 +51,7 @@ export const JournalForm: React.FC<{
             </pre>
           </div>
         </section>
-      </main>
+      </div>
     );
   });
 

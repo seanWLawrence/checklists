@@ -40,60 +40,44 @@ export function CollectionSkeleton({ title, search = false }: { title: string; s
   );
 }
 
-export function JournalCollectionSkeleton() {
-  return (
-    <main className="space-y-4 md:space-y-6" aria-busy="true">
-      <LoadingLabel section="journals" />
-      <div className="flex items-center gap-3 md:justify-between">
-        <Heading level={1}>Journals</Heading>
-        <Skeleton className="h-7 w-24 pointer-coarse:h-9" />
-      </div>
-      <Card className="w-full max-w-prose items-start gap-3 bg-[var(--mobile-accent-bg)] px-4 ring-0">
-        <div className="flex w-full items-center gap-3">
-          <Skeleton className="size-10 shrink-0 bg-background/70" />
-          <div className="min-w-0 flex-1 space-y-2">
-            <Skeleton className="h-5 w-36 max-w-full" />
-            <Skeleton className="h-3 w-64 max-w-full" />
-          </div>
-        </div>
-        <Skeleton className="h-7 w-full pointer-coarse:h-9 sm:w-36" />
-      </Card>
-      <div className="flex gap-2 md:hidden">
-        <Skeleton className="h-7 w-20 pointer-coarse:h-9" />
-        <Skeleton className="h-7 w-20 pointer-coarse:h-9" />
-      </div>
-      <div className="space-y-2 md:max-w-2xl">
-        <Skeleton className="h-3 w-20" />
-        <Skeleton className="h-7 w-full pointer-coarse:h-9" />
-        <Skeleton className="h-3 w-24" />
-        <Skeleton className="h-7 w-44 pointer-coarse:h-9" />
-      </div>
-      <Skeleton className="h-5 w-16" />
-      <div className="space-y-3 md:grid md:grid-cols-2 md:gap-4 md:space-y-0 lg:gap-5 xl:grid-cols-3">
-        {[0,1,2].map((index) => <CategorySkeleton key={index} />)}
-      </div>
-    </main>
-  );
-}
-
 export function JournalEntrySkeleton({ title }: { title: string }) {
   return (
-    <main className="max-w-prose space-y-2 md:mx-auto md:max-w-3xl md:space-y-5" aria-busy="true">
+    <main aria-busy="true" className="mx-auto grid w-full min-w-0 max-w-[80rem] gap-6 lg:grid-cols-[minmax(16rem,20rem)_minmax(0,1fr)] lg:gap-8 xl:gap-12">
       <LoadingLabel section="journal" />
-      <Heading level={1}>{title}</Heading>
-      <Card className="gap-3 px-4">
-        <Skeleton className="h-4 w-32" />
-        <Skeleton className="h-7 w-40 pointer-coarse:h-9" />
-        <Skeleton className="h-3 w-56 max-w-full" />
-      </Card>
-      <Card className="gap-3 px-4">
-        <Skeleton className="h-4 w-24" />
-        <Skeleton className="h-7 w-36 pointer-coarse:h-9" />
-      </Card>
-      <Card className="gap-4 px-4">
-        <Skeleton className="h-4 w-20" />
-        {[0,1,2].map((index) => <div key={index} className="space-y-2"><Skeleton className="h-3 w-28" /><Skeleton className="h-2 w-full rounded-full" /></div>)}
-      </Card>
+      <aside className="hidden space-y-4 lg:block lg:border-r lg:border-border lg:pr-6">
+        <Skeleton className="h-6 w-24" />
+        <Skeleton className="h-7 w-full pointer-coarse:h-9" />
+        {Array.from({length: 5}, (_, index) => (
+          <div key={index} className="space-y-2 p-3">
+            <Skeleton className="h-4 w-28" /><Skeleton className="h-3 w-full" /><Skeleton className="h-3 w-3/4" />
+          </div>
+        ))}
+      </aside>
+      <div className="min-w-0 space-y-4 md:space-y-5">
+        <Skeleton className="h-7 w-20 lg:hidden pointer-coarse:h-9" />
+        <Heading level={1}>{title}</Heading>
+        <Card className="gap-3 px-4">
+          <Skeleton className="h-4 w-32" />
+          <div className="flex gap-2"><Skeleton className="h-7 w-32 pointer-coarse:h-9" /><Skeleton className="h-7 w-24 pointer-coarse:h-9" /></div>
+          <Skeleton className="h-3 w-56 max-w-full" />
+        </Card>
+        <Card className="gap-4 px-4">
+          <Skeleton className="h-4 w-28" />
+          <div className="grid gap-4 xl:grid-cols-3">
+            {[0,1,2].map((index) => <div key={index} className="space-y-2"><Skeleton className="h-3 w-28" /><Skeleton className="h-2 w-full rounded-full" /></div>)}
+          </div>
+        </Card>
+        <Card className="gap-3 px-4">
+          <Skeleton className="h-4 w-24" />
+          <Skeleton className="h-32 w-full" />
+        </Card>
+        <Card className="gap-3 px-4">
+          <Skeleton className="h-4 w-24" />
+          <div className="grid gap-4 lg:grid-cols-2">
+            {[0,1,2,3].map(index => <div className="space-y-2" key={index}><Skeleton className="h-3 w-24" /><Skeleton className="h-9 w-full pointer-coarse:h-12" /></div>)}
+          </div>
+        </Card>
+      </div>
     </main>
   );
 }

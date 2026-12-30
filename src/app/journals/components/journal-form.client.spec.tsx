@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import Link from "next/link";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import { createJournalAction } from "../actions/create-journal.action";
 import { JournalFormClient } from "./journal-form.client";
@@ -11,7 +12,7 @@ vi.mock("../actions/create-journal.action", () => ({ createJournalAction: vi.fn(
 vi.mock("../actions/update-journal.action", () => ({ updateJournalAction: vi.fn() }));
 vi.mock("../[createdAtLocal]/edit/delete-journal-form", () => ({ DeleteJournalForm: () => null }));
 vi.mock("./journal-form-assets-and-content", () => ({
-  JournalFormAssetsAndContent: () => <textarea aria-label="Journal text" name="content" />,
+  JournalFormAssetsAndContent: ({ afterVoice }: { afterVoice: React.ReactNode }) => <>{afterVoice}<textarea aria-label="Journal text" name="content" /></>,
 }));
 
 afterEach(() => {
@@ -54,4 +55,30 @@ it("submits edited and untouched Mira rating sliders under the original form nam
   expect(data?.getAll("ratingMood")).toEqual(["5"]);
   expect(data?.getAll("ratingEnergy")).toEqual(["3"]);
   expect(data?.getAll("ratingProductivity")).toEqual(["3"]);
+});
+
+
+it("submits the selected activity segment with unchanged form values", async () => {
+  vi.mocked(createJournalAction).mockResolvedValue({ date: "2026-12-20" });
+  render(<JournalFormClient username="example" sortedAssets={[]} />);
+  const cardio = within(screen.getByRole("radiogroup", { name: "Cardio" }));
+  fireEvent.click(cardio.getByRole("radio", { name: "A lot" }));
+  const textArea = screen.getByRole<HTMLTextAreaElement>("textbox", { name: "Journal text" });
+  fireEvent.submit(textArea.form!);
+  await waitFor(() => expect(router.push).toHaveBeenCalledWith("/journals/2026-12-20"));
+  const data = vi.mocked(createJournalAction).mock.calls[0]?.[0];
+  expect(data?.getAll("bodyCardio")).toEqual(["aLot"]);
+  expect(data?.getAll("bodyGoodNutrition")).toEqual([""]);
+});
+
+it("warns before clicking away from an unsaved entry in the timeline", () => {
+  const confirm = vi.spyOn(window, "confirm").mockReturnValue(false);
+  try {
+    render(<><Link href="/journals/2026-12-19">Earlier entry</Link><JournalFormClient username="example" sortedAssets={[]} /></>);
+    fireEvent.change(screen.getByRole("textbox", { name: "Journal text" }), { target: { value: "Unsaved thought" } });
+    expect(fireEvent.click(screen.getByRole("link", { name: "Earlier entry" }))).toBe(false);
+    expect(confirm).toHaveBeenCalledOnce();
+  } finally {
+    confirm.mockRestore();
+  }
 });

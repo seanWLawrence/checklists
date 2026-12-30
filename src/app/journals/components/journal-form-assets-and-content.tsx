@@ -22,6 +22,7 @@ export const JournalFormAssetsAndContent: React.FC<{
   assetsName?: string;
   contentPlaceholder?: string;
   recordingExtras?: React.ReactNode;
+  afterVoice?: React.ReactNode;
   onTranscribingChangeAction?: (isTranscribing: boolean) => void;
   onUploadingChangeAction?: (isUploading: boolean) => void;
   onRecordedAudioAction?: (file: File, mode: "auto" | "skip") => void;
@@ -35,6 +36,7 @@ export const JournalFormAssetsAndContent: React.FC<{
   assetsName = "assets",
   contentPlaceholder,
   recordingExtras,
+  afterVoice,
   onTranscribingChangeAction,
   onUploadingChangeAction,
   onRecordingChangeAction,
@@ -44,7 +46,7 @@ export const JournalFormAssetsAndContent: React.FC<{
   const [transcriptionRaw, setTranscriptionRaw] = useState(
     initialTranscriptionRaw,
   );
-  const [isContentExpanded, setIsContentExpanded] = useState(false);
+  const [isContentExpanded, setIsContentExpanded] = useState(true);
   const contentTextareaId = useId();
 
   const onTranscribeChange = (
@@ -78,9 +80,12 @@ export const JournalFormAssetsAndContent: React.FC<{
 
   return (
     <>
+      <section id="journal-voice" className="scroll-mt-24">
       <Fieldset legend="Voice & attachments" className="w-full">
+        <p className="text-xs text-muted-foreground">Capture thoughts now, then save when you’re ready.</p>
         <JournalAssetManager
           name={assetsName}
+          recorderExtras={recordingExtras}
           initialUploadedAssets={initialAssets}
           onTranscribeChangeAction={onTranscribeChange}
           onTranscribingChangeAction={onTranscribingChangeAction}
@@ -88,13 +93,16 @@ export const JournalFormAssetsAndContent: React.FC<{
           onRecordedAudioAction={onRecordedAudioAction}
           onRecordingChangeAction={onRecordingChangeAction}
         />
-        {recordingExtras}
       </Fieldset>
+      </section>
 
+      {afterVoice}
+
+      <section id="journal-writing" className="scroll-mt-24">
       <Fieldset
         legend={
           <div className="flex items-center gap-2">
-            <span>Content</span>
+            <span>Journal</span>
 
             <Button
               type="button"
@@ -109,17 +117,19 @@ export const JournalFormAssetsAndContent: React.FC<{
         }
       >
         <div hidden={!isContentExpanded}>
-          <Label label="Content">
+          <Label label="Your thoughts">
             <Textarea
               id={contentTextareaId}
               name={contentName}
               value={contentValue}
               onChange={(event) => setContent(event.target.value)}
               placeholder={contentPlaceholder}
-              rows={20}
+              rows={8}
+              className="w-full max-w-none resize-y pointer-fine:md:text-sm/relaxed"
             />
           </Label>
         </div>
+        {isContentExpanded && <p className="text-xs text-muted-foreground">Write freely or use Markdown headings to organize your thoughts.</p>}
         <input
           type="hidden"
           name={transcriptionRawName}
@@ -127,7 +137,7 @@ export const JournalFormAssetsAndContent: React.FC<{
           readOnly
         />
       </Fieldset>
-
+      </section>
     </>
   );
 };

@@ -9,6 +9,7 @@ interface JournalAssetItem extends JournalAsset {
 
 export const JournalAssetManager: React.FC<{
   name: string;
+  recorderExtras?: React.ReactNode;
   initialUploadedAssets: JournalAssetItem[];
   onTranscribeChangeAction?: (
     uploadedAsset: JournalAssetItem,
@@ -23,6 +24,7 @@ export const JournalAssetManager: React.FC<{
   onRecordingChangeAction?: (isRecording: boolean) => void;
 }> = ({
   name,
+  recorderExtras,
   initialUploadedAssets,
   onTranscribeChangeAction,
   onTranscribingChangeAction,
@@ -46,6 +48,7 @@ export const JournalAssetManager: React.FC<{
       shouldEnableTranscription={true}
       shouldShowRecorder={true}
       recorderFirst
+      recorderExtras={recorderExtras}
       multiple={true}
       onTranscribingChangeAction={onTranscribingChangeAction}
       onUploadingChangeAction={onUploadingChangeAction}

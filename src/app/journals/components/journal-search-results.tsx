@@ -1,4 +1,5 @@
-import { LinkButton } from "@/components/link-button";
+import Link from "next/link";
+import { prettyDate } from "../lib/pretty-date.lib";
 import { normalizeJournalContent } from "../lib/get-journal-embedding-input.lib";
 import { JournalSemanticMatch } from "../lib/search-journals-semantic.lib";
 
@@ -62,7 +63,7 @@ export const JournalSearchResults: React.FC<{
 }> = ({ q, sinceYear, matches }) => {
   if (q.length === 0) {
     return (
-      <p className="text-sm text-zinc-600">
+      <p className="text-sm text-muted-foreground">
         Enter a phrase and run semantic search across your journal entries.
       </p>
     );
@@ -70,7 +71,7 @@ export const JournalSearchResults: React.FC<{
 
   if (matches.length === 0) {
     return (
-      <p className="text-sm text-zinc-600">
+      <p className="text-sm text-muted-foreground">
         No semantic matches found for &quot;{q}&quot;.
       </p>
     );
@@ -78,7 +79,7 @@ export const JournalSearchResults: React.FC<{
 
   return (
     <div className="space-y-3">
-      <p className="text-sm text-zinc-600">
+      <p className="text-sm text-muted-foreground">
         Found {matches.length} semantic match
         {matches.length === 1 ? "" : "es"} for &quot;{q}&quot;
         {sinceYear ? ` in ${sinceYear}` : ""}.
@@ -88,12 +89,11 @@ export const JournalSearchResults: React.FC<{
         {matches.map((match) => (
           <li
             key={match.journal.id}
-            className="rounded-xl border-2 border-zinc-300 p-3 space-y-2 max-w-prose"
+            className="min-w-0"
           >
-            <div className="flex justify-between w-full">
-              <p className="text-sm text-zinc-700 w-full flex-1">
-                {getPreview(match.journal.entry.content ?? "")}
-              </p>
+            <Link href={`/journals/${match.journal.createdAtLocal}`} prefetch={false} className="block space-y-1 rounded-lg px-3 py-2.5 hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <time dateTime={match.journal.createdAtLocal} className="text-sm font-medium">{prettyDate(match.journal.createdAtLocal)}</time>
 
               <div className="flex items-center justify-between">
                 {(() => {
@@ -110,13 +110,8 @@ export const JournalSearchResults: React.FC<{
               </div>
             </div>
 
-            <LinkButton
-              href={`/journals/${match.journal.createdAtLocal}`}
-              variant="outline"
-              className="max-w-fit"
-            >
-              Read more
-            </LinkButton>
+            <p className="line-clamp-3 break-words text-xs leading-relaxed text-muted-foreground">{getPreview(match.journal.entry.content ?? "")}</p>
+            </Link>
           </li>
         ))}
       </ul>

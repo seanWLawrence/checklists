@@ -20,6 +20,12 @@ describe("today’s journal shortcut", () => {
     expect(screen.queryByText("New journal form")).toBeNull();
   });
 
+  it("preserves the requested capture mode when today already has an entry", async () => {
+    vi.mocked(journalExistsAction).mockResolvedValue(true);
+    render(<TodayJournalGate focus="write"><div>New journal form</div></TodayJournalGate>);
+    await waitFor(() => expect(router.replace).toHaveBeenCalledWith(expect.stringMatching(/\/edit\?focus=write$/)));
+  });
+
   it("opens the new form when no entry exists", async () => {
     vi.mocked(journalExistsAction).mockResolvedValue(false);
     render(<TodayJournalGate><div>New journal form</div></TodayJournalGate>);
