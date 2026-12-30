@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, useSyncExternalStore, useTransition } from
 import { useRouter } from "next/navigation";
 import { Slider } from "@/components/ui/slider";
 import { Button } from "@/components/button";
-import { Mic, FileAudio, PencilLine, Activity, ListChecks } from "lucide-react";
+import { FileAudio } from "lucide-react";
 import { useUnsavedChangesConfirmation } from "@/hooks/use-unsaved-changes-confirmation";
 import { prettyDate } from "../lib/pretty-date.lib";
 import type { JournalEntryFocus } from "../lib/journal-entry-focus";
@@ -120,10 +120,6 @@ export const JournalFormClient: React.FC<{
     if (focus === "import") document.getElementById("journal-import-audio")?.focus({ preventScroll: true });
   }, [focus, canQueueAudio]);
 
-  const jumpTo = (target: string) => {
-    document.getElementById(target)?.scrollIntoView?.({ block: "start" });
-  };
-
   const onSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (committing.current || savingToServer) return;
@@ -237,12 +233,6 @@ export const JournalFormClient: React.FC<{
           <Label label="Journal date" className="max-w-48">
             <JournalDateInput name="createdAtLocal" required defaultValue={journal?.createdAtLocal} />
           </Label>
-          <nav aria-label="Jump to section" className="flex flex-wrap gap-1">
-            <Button variant="ghost" onClick={() => jumpTo("journal-voice")}><Mic aria-hidden="true" /> Voice</Button>
-            <Button variant="ghost" onClick={() => jumpTo("journal-ratings")}><Activity aria-hidden="true" /> Check-in</Button>
-            <Button variant="ghost" onClick={() => jumpTo("journal-writing")}><PencilLine aria-hidden="true" /> Write</Button>
-            <Button variant="ghost" onClick={() => jumpTo("journal-activities")}><ListChecks aria-hidden="true" /> Activities</Button>
-          </nav>
         </div>
 
         <JournalFormAssetsAndContent
@@ -257,7 +247,7 @@ export const JournalFormClient: React.FC<{
           afterVoice={
             <section id="journal-ratings" className="scroll-mt-24">
               <Fieldset legend="Daily check-in">
-                <div className="grid grid-cols-1 gap-4 xl:grid-cols-3">
+                <div className="grid grid-cols-1 gap-1.5 md:gap-3 xl:grid-cols-3 xl:gap-4">
                   {JOURNAL_RATING_FIELDS.map(({ formName, key, label }) => (
                     <Slider
                       key={formName}
@@ -333,10 +323,10 @@ export const JournalFormClient: React.FC<{
           ))}
         </section>
 
-        <div className="sticky bottom-[var(--mobile-nav-clearance)] z-10 flex w-full flex-wrap items-center justify-end gap-3 rounded-lg bg-background/95 px-1 py-2 backdrop-blur">
-          {audio.length > 0 && <span className="mr-auto text-xs text-muted-foreground">{audio.length} {audio.length === 1 ? "recording" : "recordings"} ready to save</span>}
+        <div className="sticky bottom-[var(--mobile-nav-clearance)] z-10 flex w-full flex-wrap items-center justify-end gap-2 rounded-lg bg-background/95 py-2 backdrop-blur md:gap-3 md:px-1">
+          {audio.length > 0 && <span className="mr-auto w-full text-xs text-muted-foreground md:w-auto">{audio.length} {audio.length === 1 ? "recording" : "recordings"} ready to save</span>}
           {saveError && <p role="alert" className="text-sm text-rose-600">{saveError}</p>}
-          <SubmitButton type="submit" variant="primary" className="min-w-24" disabled={savingOnDevice || savingToServer}>
+          <SubmitButton type="submit" variant="primary" className="w-full min-w-24 md:w-auto" disabled={savingOnDevice || savingToServer}>
             {savingOnDevice ? "Saving on device…" : savingToServer ? "Saving…" : "Save"}
           </SubmitButton>
         </div>

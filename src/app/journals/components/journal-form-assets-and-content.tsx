@@ -2,6 +2,8 @@
 
 import { useId, useMemo, useState } from "react";
 import { Button } from "@/components/button";
+import { Card } from "@/components/ui/card";
+import { ChevronDown, ChevronUp } from "lucide-react";
 import { Textarea } from "@/components/textarea";
 import { Label } from "@/components/label";
 import { Fieldset } from "@/components/fieldset";
@@ -99,44 +101,40 @@ export const JournalFormAssetsAndContent: React.FC<{
       {afterVoice}
 
       <section id="journal-writing" className="scroll-mt-24">
-      <Fieldset
-        legend={
-          <div className="flex items-center gap-2">
-            <span>Journal</span>
-
+        <Card className="gap-2 p-3 md:p-4">
+          <div className="flex min-w-0 items-center justify-between gap-2">
+            <h2 className="text-sm font-semibold">Journal</h2>
             <Button
               type="button"
               variant="ghost"
               aria-expanded={isContentExpanded}
-              aria-controls={contentTextareaId}
+              aria-controls={`${contentTextareaId}-panel`}
               onClick={() => setIsContentExpanded((current) => !current)}
             >
               {isContentExpanded ? "Collapse" : "Expand"}
+              {isContentExpanded ? <ChevronUp aria-hidden="true" /> : <ChevronDown aria-hidden="true" />}
             </Button>
           </div>
-        }
-      >
-        <div hidden={!isContentExpanded}>
-          <Label label="Your thoughts">
-            <Textarea
-              id={contentTextareaId}
-              name={contentName}
-              value={contentValue}
-              onChange={(event) => setContent(event.target.value)}
-              placeholder={contentPlaceholder}
-              rows={8}
-              className="w-full max-w-none resize-y pointer-fine:md:text-sm/relaxed"
-            />
-          </Label>
-        </div>
-        {isContentExpanded && <p className="text-xs text-muted-foreground">Write freely or use Markdown headings to organize your thoughts.</p>}
-        <input
-          type="hidden"
-          name={transcriptionRawName}
-          value={transcriptionRaw}
-          readOnly
-        />
-      </Fieldset>
+          <div id={`${contentTextareaId}-panel`} hidden={!isContentExpanded}>
+            <Label label="Your thoughts">
+              <Textarea
+                id={contentTextareaId}
+                name={contentName}
+                value={contentValue}
+                onChange={(event) => setContent(event.target.value)}
+                placeholder={contentPlaceholder}
+                rows={4}
+                className="w-full max-w-none resize-y pointer-fine:md:min-h-40 pointer-fine:md:text-sm/relaxed"
+              />
+            </Label>
+          </div>
+          <input
+            type="hidden"
+            name={transcriptionRawName}
+            value={transcriptionRaw}
+            readOnly
+          />
+        </Card>
       </section>
     </>
   );

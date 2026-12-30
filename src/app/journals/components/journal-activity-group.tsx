@@ -20,9 +20,9 @@ export function JournalActivityGroup({
   const values = checkIn?.[group.key] as Record<string, ActivityAmount | undefined> | undefined;
 
   return (
-    <div className="grid grid-cols-1 gap-x-5 gap-y-4 lg:grid-cols-2">
+    <div className="grid grid-cols-1 gap-x-5 gap-y-2.5 lg:grid-cols-2 lg:gap-y-4">
       {group.fields.map((field) => (
-        <div key={field.formName} className="min-w-0 space-y-1.5">
+        <div key={field.formName} className="min-w-0 space-y-1">
           <p className="text-sm font-medium text-foreground">{field.label}</p>
           <RadioGroup name={field.formName} aria-label={field.label} defaultValue={values?.[field.key] ?? ""}>
             {amounts.map((amount) => (

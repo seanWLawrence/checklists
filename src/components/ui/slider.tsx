@@ -33,7 +33,7 @@ export function Slider({ label, className, readOnly, ...props }: SliderProps) {
       step={1}
       readOnly={readOnly}
       data-slot="slider"
-      className={cn("w-full min-w-0 space-y-1", className)}
+      className={cn("w-full min-w-0 space-y-0 md:space-y-1", className)}
     >
       {(state) => {
         const position = positions[Number(state.value)] ?? positions[3];
@@ -48,7 +48,7 @@ export function Slider({ label, className, readOnly, ...props }: SliderProps) {
             </div>
             <SliderControl
               className={cn(
-                "flex h-7 w-full touch-none items-center px-2 select-none pointer-coarse:h-9",
+                "flex h-6 w-full touch-none items-center px-2 select-none pointer-coarse:h-8 md:h-7",
                 readOnly ? "cursor-default" : "cursor-pointer",
               )}
             >

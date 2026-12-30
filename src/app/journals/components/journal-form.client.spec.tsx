@@ -82,3 +82,11 @@ it("warns before clicking away from an unsaved entry in the timeline", () => {
     confirm.mockRestore();
   }
 });
+
+it("keeps save full width on mobile without the redundant section navigation", () => {
+  render(<JournalFormClient username="example" sortedAssets={[]} />);
+  expect(screen.queryByRole("navigation", { name: "Jump to section" })).toBeNull();
+  const save = screen.getByRole("button", { name: "Save" });
+  expect(save.classList.contains("w-full")).toBe(true);
+  expect(save.classList.contains("md:w-auto")).toBe(true);
+});
