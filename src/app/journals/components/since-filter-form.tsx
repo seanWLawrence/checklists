@@ -1,31 +1,20 @@
 import { SubmitButton } from "@/components/submit-button";
 import { Input } from "@/components/input";
 import { Label } from "@/components/label";
+import { cn } from "@/lib/cn";
+import type { CreatedAtLocal } from "../journal.types";
 
-export const SinceFilterForm: React.FC<{
+export function SinceFilterForm({ from, to, action, className }: {
+  from: CreatedAtLocal;
+  to: CreatedAtLocal;
   action: (formData: FormData) => void | Promise<void>;
-  defaultSince: string;
   className?: string;
-}> = ({ action, defaultSince, className }) => {
+}) {
   return (
-    <form className={className} action={action}>
-      <Label
-        label={
-          <span className="flex flex-col space-y-1">
-            <span>Since</span>
-            <span>(YYYY-MM-DDtoYYYY-MM-DD)</span>
-          </span>
-        }
-      >
-        <Input
-          name="since"
-          defaultValue={defaultSince}
-          pattern="\d{4}-\d{2}-\d{2}to\d{4}-\d{2}-\d{2}"
-          className="min-w-56"
-        />
-      </Label>
-
-      <SubmitButton variant="primary">Filter</SubmitButton>
+    <form action={action} className={cn("grid grid-cols-1 items-end gap-3 sm:grid-cols-[1fr_1fr_auto]", className)}>
+      <Label label="From"><Input type="date" required name="from" defaultValue={from} className="w-full min-w-0" /></Label>
+      <Label label="To"><Input type="date" required name="to" defaultValue={to} className="w-full min-w-0" /></Label>
+      <SubmitButton variant="primary" className="w-full sm:w-auto">Filter</SubmitButton>
     </form>
   );
-};
+}

@@ -196,10 +196,8 @@ export const JournalFormClient: React.FC<{
   return (
     <div className="min-w-0 space-y-4 md:space-y-5">
       <header className="flex items-start justify-between gap-3">
-        <div className="min-w-0 space-y-1">
-          <p className="text-xs font-semibold uppercase tracking-widest text-link">{journal ? "Editing entry" : "Daily journal"}</p>
+        <div className="min-w-0">
           <Heading level={1}>{journal ? prettyDate(journal.createdAtLocal) : today ? "Today’s journal" : "New journal"}</Heading>
-          <p className="text-sm text-muted-foreground">Record a thought, write freely, or check in with yourself.</p>
         </div>
         {journal && <DeleteJournalForm journal={journal} />}
       </header>

@@ -1,138 +1,38 @@
 "use client";
 
-import {
-  Pie,
-  PieChart as PieChartBase,
-  ResponsiveContainer,
-  Sector,
-  Tooltip,
-} from "recharts";
+import { Pie, PieChart as PieChartBase, ResponsiveContainer, Tooltip } from "recharts";
 import { colors } from "@/lib/chart-colors";
-import {
-  PieSectorDataItem,
-  PieSectorShapeProps,
-} from "recharts/types/polar/Pie";
-import { PieChartData } from "../../lib/get-pie-chart-data.lib";
+import type { PieChartData } from "../../lib/get-pie-chart-data.lib";
 
-const ActiveShape: React.FC<PieSectorDataItem> = ({
-  cx,
-  cy,
-  innerRadius,
-  outerRadius,
-  startAngle,
-  endAngle,
-  fill,
-  payload,
-  percent,
-  value,
-}) => {
-  if (
-    !outerRadius ||
-    !cx ||
-    !cy ||
-    !percent ||
-    !payload ||
-    !innerRadius ||
-    !("name" in payload) ||
-    typeof payload.name !== "string" ||
-    !("level" in payload) ||
-    typeof payload.level !== "string"
-  ) {
-    return null;
-  }
+const RATING_COLORS = [colors.red, colors.orange, colors.gray, colors.emeraldLight, colors.emerald];
+
+export function PieChart({ data }: { data: PieChartData[0] }) {
+  const total = data.reduce((sum, entry) => sum + entry.count, 0);
+  if (total <= 0) return <p className="py-8 text-sm text-muted-foreground">No ratings yet.</p>;
+
+  const chartData = data.map((entry) => ({
+    ...entry,
+    label: `Rating ${entry.level}`,
+    fill: RATING_COLORS[Number(entry.level) - 1],
+  }));
 
   return (
-    <g>
-      <text x={cx} y={cy} dy={8} textAnchor="middle" fill={fill}>
-        {payload.name}
-      </text>
-      <Sector
-        cx={cx}
-        cy={cy}
-        innerRadius={innerRadius}
-        outerRadius={outerRadius}
-        startAngle={startAngle}
-        endAngle={endAngle}
-        fill={fill}
-      />
-      <Sector
-        cx={cx}
-        cy={cy}
-        startAngle={startAngle}
-        endAngle={endAngle}
-        innerRadius={outerRadius + 6}
-        outerRadius={outerRadius + 10}
-        fill={fill}
-      />
-
-      <text x={cx} y={cy - 120} textAnchor="middle" fill="var(--chart-label-strong)">
-        Level {payload.level}
-      </text>
-
-      <text x={cx} y={cy - 100} textAnchor="middle" fill="var(--chart-label-muted)">
-        {`${value} entries (${(percent * 100).toFixed(2)}%)`}
-      </text>
-    </g>
+    <div className="min-w-0 space-y-2">
+      <ResponsiveContainer width="100%" height={180} minWidth={0}>
+        <PieChartBase>
+          <Pie data={chartData} dataKey="count" nameKey="label" cx="50%" cy="50%" innerRadius="55%" outerRadius="80%" stroke="var(--card)" strokeWidth={2} isAnimationActive={false} />
+          <Tooltip contentStyle={{ backgroundColor: "var(--chart-tooltip-bg)", borderColor: "var(--chart-tooltip-border)", color: "var(--chart-tooltip-text)", borderRadius: 8 }} />
+        </PieChartBase>
+      </ResponsiveContainer>
+      <ul aria-label="Rating distribution counts" className="space-y-1 text-xs text-muted-foreground">
+        {chartData.map((entry) => (
+          <li key={entry.level} className="flex items-center justify-between gap-2 rounded-md px-2 py-1">
+            <span className="flex items-center gap-2"><svg className="size-2.5 shrink-0" aria-hidden="true" viewBox="0 0 10 10"><circle cx="5" cy="5" r="5" fill={entry.fill} /></svg>{entry.label}</span>
+            <span className="tabular-nums">{entry.count} · {Math.round(100 * entry.count / total)}%</span>
+          </li>
+        ))}
+      </ul>
+      <p className="text-center text-xs text-muted-foreground">{total} rated entries</p>
+    </div>
   );
-};
-
-const renderPieShape = (props: PieSectorShapeProps) => {
-  const { isActive, ...sectorProps } = props;
-
-  if (isActive) {
-    return <ActiveShape {...sectorProps} />;
-  }
-
-  return <Sector {...sectorProps} />;
-};
-
-export const PieChart: React.FC<{ data: PieChartData[0] }> = ({ data }) => {
-  if (
-    !data ||
-    data.length === 0 ||
-    data.every((entry) => entry.count <= 0)
-  ) {
-    return <p className="py-20">No data available</p>;
-  }
-
-  const defaultIndex = data.reduce(
-    (result, entry, index) => {
-      if (entry.count > result.maxCount) {
-        return { index, maxCount: entry.count };
-      }
-
-      return result;
-    },
-    { index: 0, maxCount: Number.NEGATIVE_INFINITY },
-  ).index;
-
-  return (
-    <ResponsiveContainer width="100%" height={280} minWidth={300}>
-      <PieChartBase>
-        <Pie
-          data={data}
-          dataKey="count"
-          cx="50%"
-          cy="50%"
-          innerRadius={60}
-          outerRadius={80}
-          nameKey="name"
-          fill={colors.blue}
-          isAnimationActive
-          shape={renderPieShape}
-        />
-        <Tooltip
-          defaultIndex={defaultIndex}
-          contentStyle={{
-            backgroundColor: "var(--chart-tooltip-bg)",
-            borderColor: "var(--chart-tooltip-border)",
-            color: "var(--chart-tooltip-text)",
-            borderRadius: 8,
-          }}
-          labelStyle={{ color: "var(--chart-label-muted)" }}
-          itemStyle={{ color: "var(--chart-tooltip-text)" }}
-        />
-      </PieChartBase>
-    </ResponsiveContainer>
-  );
-};
+}

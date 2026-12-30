@@ -1,6 +1,6 @@
 import { EitherAsync } from "purify-ts/EitherAsync";
 import Link from "next/link";
-import MarkdownIt from "markdown-it";
+import { renderJournalContent } from "../lib/render-journal-content.lib";
 import { Mic, FileAudio, PencilLine, ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
 
 import { Heading } from "@/components/heading";
@@ -15,12 +15,13 @@ import { getPresignedGetObjectUrl } from "@/lib/aws/s3/get-presigned-get-object-
 import { getJournalCheckInDisplayGroups, JOURNAL_RATING_FIELDS } from "../lib/journal-check-in";
 import { getJournalAssetResponseContentType } from "../lib/get-journal-asset-response-content-type.lib";
 import { buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/cn";
 import { getSentimentValenceInfo } from "../lib/get-sentiment-valence-info.lib";
 import { getAdjacentCreatedAtLocals } from "../lib/get-adjacent-created-at-locals.lib";
 import { JournalWorkspace } from "../components/journal-workspace.server";
 
-const markdown = new MarkdownIt({ html: false, breaks: true });
 const amountLabels = { some: "Some", medium: "Medium", aLot: "A lot" } as const;
+const amountLevels = { some: 1, medium: 2, aLot: 3 } as const;
 
 type Params = Promise<{ createdAtLocal: string }>;
 
@@ -71,7 +72,11 @@ const Journal: React.FC<{ params: Params }> = async ({ params }) => {
               <AssetList showTranscriptionStatus assets={assetUrls.map(({ asset, previewUrl }) => ({ ...asset, previewUrl }))} />
             ) : <p className="text-sm text-muted-foreground">No recordings or attachments yet.</p>}
             {(journal.entry.transcriptionRaw?.trim() || assets.some((asset) => asset.transcriptionMetadata)) && (
-              <div className="space-y-2 rounded-lg bg-muted/40 p-3">
+              <details className="group/technical text-xs text-muted-foreground">
+                <summary className="flex w-fit cursor-pointer list-none items-center gap-1.5 rounded-md py-1 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 [&::-webkit-details-marker]:hidden">
+                  <ChevronDown aria-hidden="true" className="size-3.5 -rotate-90 transition-transform group-open/technical:rotate-0" /> Technical details
+                </summary>
+                <div className="mt-2 space-y-2 pl-5">
                 {journal.entry.transcriptionRaw?.trim() && (
                   <details className="group text-sm">
                     <summary className="flex cursor-pointer list-none items-center gap-2 font-medium [&::-webkit-details-marker]:hidden">
@@ -88,7 +93,8 @@ const Journal: React.FC<{ params: Params }> = async ({ params }) => {
                     <pre className="mt-2 whitespace-pre-wrap break-words text-xs">{JSON.stringify(asset.transcriptionMetadata, null, 2)}</pre>
                   </details>
                 ))}
-              </div>
+                </div>
+              </details>
             )}
           </Fieldset>
 
@@ -108,27 +114,41 @@ const Journal: React.FC<{ params: Params }> = async ({ params }) => {
 
           <Fieldset legend="Journal">
             {content ? (
-              <div className="prose prose-sm max-w-none break-words dark:prose-invert prose-headings:font-semibold prose-pre:overflow-x-auto prose-img:max-w-full" dangerouslySetInnerHTML={{ __html: markdown.render(content) }} />
+              <div className="prose prose-sm max-w-none break-words dark:prose-invert prose-headings:font-semibold prose-pre:overflow-x-auto prose-img:max-w-full prose-ul:list-disc prose-ul:pl-5 prose-ol:list-decimal prose-ol:pl-5 prose-li:marker:text-muted-foreground" dangerouslySetInnerHTML={{ __html: renderJournalContent(content) }} />
             ) : <p className="text-sm text-muted-foreground">Nothing written yet.</p>}
-            <Link href={`${editUrl}?focus=write`} className={buttonVariants({ variant: "ghost" })}><PencilLine aria-hidden="true" /> {content ? "Edit writing" : "Write a thought"}</Link>
+            <Link href={`${editUrl}?focus=write`} className={cn(buttonVariants({ variant: "ghost" }), "w-fit self-start gap-2 px-3")}><PencilLine aria-hidden="true" /> {content ? "Edit writing" : "Write a thought"}</Link>
           </Fieldset>
 
           <section className="space-y-3">
             <Heading level={2}>Activities</Heading>
             {activityGroups.length === 0 ? (
               <p className="text-sm text-muted-foreground">No activities logged.</p>
-            ) : activityGroups.map((group) => (
-              <Fieldset key={group.key} legend={group.label}>
-                <ul className="grid gap-2 sm:grid-cols-2">
-                  {group.items.map((item) => (
-                    <li key={item.key} className="flex min-w-0 items-center justify-between gap-2 py-1">
-                      <span className="text-sm">{item.label}</span>
-                      <span className="shrink-0 rounded-md bg-muted px-2 py-1 text-xs font-medium text-muted-foreground">{amountLabels[item.value]}</span>
-                    </li>
-                  ))}
-                </ul>
-              </Fieldset>
-            ))}
+            ) : (
+              <div className="grid items-start gap-3 xl:grid-cols-2">
+                {activityGroups.map((group) => (
+                  <Fieldset key={group.key} legend={group.label}>
+                    <ul className="space-y-2">
+                      {group.items.map((item) => (
+                        <li key={item.key} className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto_3.25rem] items-center gap-2 py-0.5">
+                          <span className="min-w-0 text-sm">{item.label}</span>
+                          <span aria-hidden="true" className="flex gap-0.5">
+                            {[1, 2, 3].map((level) => (
+                              <span key={level} className={cn(
+                                "h-2 w-3.5 rounded-sm",
+                                level <= amountLevels[item.value]
+                                  ? group.key === "vices" ? "bg-destructive" : "bg-primary"
+                                  : "bg-muted",
+                              )} />
+                            ))}
+                          </span>
+                          <span className="text-right text-xs font-medium text-muted-foreground">{amountLabels[item.value]}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </Fieldset>
+                ))}
+              </div>
+            )}
           </section>
 
           <Fieldset legend="AI insights">

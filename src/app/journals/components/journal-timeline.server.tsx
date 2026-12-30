@@ -75,15 +75,17 @@ export async function JournalTimeline({ selectedDate, sinceYear, page, q = "", m
             <Plus aria-hidden="true" /> New entry
           </Link>
         </div>
-        <div className="flex flex-wrap items-center gap-1">
-          <JournalAnalyticsLink />
-          <JournalAssetsLink />
+        <div className="flex flex-wrap items-center gap-4">
+          <JournalAnalyticsLink className="px-0" />
+          <JournalAssetsLink className="px-0" />
         </div>
       </header>
 
       <form action="/journals" method="get" className="space-y-2">
-        <label htmlFor="journal-search" className="text-xs font-medium text-muted-foreground">Search by meaning</label>
-        <Input id="journal-search" name="q" defaultValue={q} placeholder="A stressful week…" autoComplete="off" />
+        <div className="space-y-1">
+          <label htmlFor="journal-search" className="block text-xs font-medium text-muted-foreground">Search by meaning</label>
+          <Input id="journal-search" name="q" defaultValue={q} placeholder="A stressful week…" autoComplete="off" />
+        </div>
         <div className="flex items-end gap-2">
           <label className="min-w-0 flex-1 space-y-1 text-xs font-medium text-muted-foreground">
             <span>Year</span>
@@ -101,11 +103,11 @@ export async function JournalTimeline({ selectedDate, sinceYear, page, q = "", m
 
       {q && <JournalSearchResults q={q} sinceYear={year} matches={matches} />}
       {!q && <div className="space-y-1">
-        <div className="flex items-center justify-between gap-2 text-xs font-medium text-muted-foreground">
+        <div className="flex items-center justify-between gap-2 px-3 text-xs font-medium text-muted-foreground">
           <span>{year ?? "All years"}</span>
           <span>{total} {total === 1 ? "entry" : "entries"}</span>
         </div>
-        {total === 0 ? <p className="py-4 text-sm text-muted-foreground">No entries in this year.</p> : (
+        {total === 0 ? <p className="px-3 py-4 text-sm text-muted-foreground">No entries in this year.</p> : (
           <div className="space-y-4">
             {monthGroups.map((month) => (
               <section key={month.key} className="space-y-1">

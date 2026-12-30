@@ -45,7 +45,7 @@ const rollingAverage = ({
 export const getLineChartData = (journals: Journal[]): LineChartData => {
   const data = journals
     .map((journal) => ({
-      dateMilli: journal.updatedAtIso.getTime(),
+      dateMilli: Date.parse(journal.createdAtLocal),
       energy: journal.checkIn.ratings?.energy,
       mood: journal.checkIn.ratings?.mood,
       productivity: journal.checkIn.ratings?.productivity,

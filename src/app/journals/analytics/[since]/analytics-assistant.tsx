@@ -2,7 +2,9 @@
 
 import { useActionState } from "react";
 
-import { Fieldset } from "@/components/fieldset";
+import { Card } from "@/components/ui/card";
+import { Heading } from "@/components/heading";
+import { Sparkles } from "lucide-react";
 import { SubmitButton } from "@/components/submit-button";
 import {
   summarizeJournalAnalyticsPeriodAction,
@@ -21,21 +23,22 @@ export const AnalyticsAssistant: React.FC<{ since: string }> = ({ since }) => {
   );
 
   return (
-    <Fieldset legend="AI assistant" className="text-left">
+    <Card className="min-w-0 gap-4 px-4">
+      <div className="flex items-center gap-2"><Sparkles aria-hidden="true" className="size-4 text-primary" /><Heading level={2} className="text-base">AI assistant</Heading></div>
       <form action={formAction} className="space-y-3">
         <input type="hidden" name="since" value={since} />
         <input type="hidden" name="preset" value="summarize-period" />
 
         <div className="flex flex-wrap items-center gap-2">
           <SubmitButton variant="primary">Summarize this period</SubmitButton>
-          <p className="text-xs text-zinc-600 dark:text-zinc-300">
+          <p className="text-xs text-muted-foreground">
             Uses only compact analytics slices for this range.
           </p>
         </div>
       </form>
 
       {state.ok && (
-        <div className="space-y-3 text-sm">
+        <div className="space-y-3 rounded-lg bg-muted/40 p-3 text-sm">
           <div className="space-y-1">
             <p className="font-medium">Summary</p>
             <p className="whitespace-pre-wrap">{state.answer.answer}</p>
@@ -55,7 +58,7 @@ export const AnalyticsAssistant: React.FC<{ since: string }> = ({ since }) => {
           {state.answer.caveats.length > 0 && (
             <div className="space-y-1">
               <p className="font-medium">Caveats</p>
-              <ul className="list-disc ml-4 space-y-1 text-zinc-600 dark:text-zinc-300">
+              <ul className="list-disc ml-4 space-y-1 text-muted-foreground">
                 {state.answer.caveats.map((caveat) => (
                   <li key={caveat}>{caveat}</li>
                 ))}
@@ -77,8 +80,8 @@ export const AnalyticsAssistant: React.FC<{ since: string }> = ({ since }) => {
       )}
 
       {!state.ok && state.error !== "" && (
-        <p className="text-sm text-red-700 dark:text-red-300">{state.error}</p>
+        <p role="alert" className="rounded-md bg-destructive/10 p-3 text-sm text-destructive">{state.error}</p>
       )}
-    </Fieldset>
+    </Card>
   );
 };

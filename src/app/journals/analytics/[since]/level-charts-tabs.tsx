@@ -36,7 +36,7 @@ const RATING_TABS: RatingTab[] = [
 
 const LineChart = dynamic(
   () => import("./line-chart").then((mod) => mod.LineChart),
-  { ssr: false, loading: () => <div className="min-h-[200px]" /> },
+  { ssr: false, loading: () => <div className="h-[300px] animate-pulse rounded-lg bg-muted/50 motion-reduce:animate-none" /> },
 );
 
 export const LevelChartsTabs: React.FC<{
@@ -54,15 +54,16 @@ export const LevelChartsTabs: React.FC<{
   }, [pie, selectedTab.name]);
 
   return (
-    <div className="space-y-4 w-full">
-      <div className="flex flex-wrap gap-2 justify-center w-full min-w-[90vw]">
+    <div className="min-w-0 w-full space-y-4">
+      <div role="group" aria-label="Rating to display" className="flex w-fit max-w-full flex-wrap gap-1 rounded-lg bg-muted p-1">
         {RATING_TABS.map((tab) => {
           const isActive = tab.key === selectedKey;
           return (
             <Button
               key={tab.key}
               type="button"
-              variant={isActive ? "primary" : "outline"}
+              variant={isActive ? "primary" : "ghost"}
+              aria-pressed={isActive}
               onClick={() => setSelectedKey(tab.key)}
             >
               {tab.name}
@@ -71,8 +72,13 @@ export const LevelChartsTabs: React.FC<{
         })}
       </div>
 
-      <div className="space-y-6">
-        {pieData && <PieChart data={pieData} />}
+      <div className="grid min-w-0 gap-6 xl:grid-cols-[minmax(14rem,0.8fr)_minmax(0,1.6fr)] xl:items-start">
+        <div className="min-w-0 space-y-2">
+          <h4 className="text-sm font-medium">Rating distribution</h4>
+          {pieData ? <PieChart data={pieData} /> : <p className="text-sm text-muted-foreground">No ratings yet.</p>}
+        </div>
+        <div className="min-w-0 space-y-2">
+          <h4 className="text-sm font-medium">Trend</h4>
 
         <LineChart
           data={line}
@@ -80,6 +86,7 @@ export const LevelChartsTabs: React.FC<{
           averageKey={selectedTab.averageKey}
           name={selectedTab.name}
         />
+        </div>
       </div>
     </div>
   );

@@ -53,11 +53,11 @@ export function Slider({ label, className, readOnly, ...props }: SliderProps) {
               )}
             >
               <SliderTrack className="relative h-1.5 w-full rounded-full bg-muted ring-1 ring-border">
-                <SliderIndicator className={cn("absolute inset-y-0 start-0 h-full rounded-full bg-primary dark:bg-sidebar-primary", position.fill)} />
+                <SliderIndicator className={cn("absolute inset-y-0 start-0 h-full rounded-full bg-primary", position.fill)} />
                 <SliderThumb
                   aria-label={label}
                   className={cn(
-                    "absolute top-1/2 mx-auto size-4 -translate-y-1/2 shrink-0 justify-self-center rounded-full border-2 border-primary bg-background shadow-xs outline-none dark:border-sidebar-primary has-[:focus-visible]:ring-4 has-[:focus-visible]:ring-ring/40 data-[dragging]:ring-4 data-[dragging]:ring-ring/30 [&>input]:sr-only",
+                    "absolute top-1/2 mx-auto size-4 -translate-y-1/2 shrink-0 justify-self-center rounded-full border-2 border-primary bg-background shadow-xs outline-none has-[:focus-visible]:ring-4 has-[:focus-visible]:ring-ring/40 data-[dragging]:ring-4 data-[dragging]:ring-ring/30 [&>input]:sr-only",
                     position.thumb,
                   )}
                 />
