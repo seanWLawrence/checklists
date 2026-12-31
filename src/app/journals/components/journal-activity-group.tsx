@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { cn } from "@/lib/cn";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import type { ActivityAmount, JournalCheckIn } from "../journal.types";
 import { JOURNAL_ACTIVITY_AMOUNT_OPTIONS, JOURNAL_ACTIVITY_GROUPS } from "../lib/journal-check-in";
@@ -36,7 +37,10 @@ function ActivityChoice({ name, label, defaultValue }: {
           <ToggleGroupItem
             key={amount.value}
             value={amount.value}
-            className="grow px-0.5 text-[0.6875rem] leading-tight transition-none active:not-aria-[haspopup]:translate-y-0 md:grow-0 md:px-2 md:text-xs/relaxed"
+            className={cn(
+              "grow px-0.5 text-[0.6875rem] leading-tight transition-none active:not-aria-[haspopup]:translate-y-0 md:grow-0 md:px-2 md:text-xs/relaxed",
+              amount.value === "none" && "aria-pressed:border-muted-foreground/50 aria-pressed:bg-secondary aria-pressed:text-secondary-foreground dark:aria-pressed:bg-secondary aria-pressed:hover:bg-secondary/80 aria-pressed:hover:text-secondary-foreground dark:aria-pressed:hover:bg-secondary/80",
+            )}
           >
             {amount.label}
           </ToggleGroupItem>

@@ -20,6 +20,9 @@ it("keeps the compact writing panel collapsible without losing journal text or r
   expect(screen.queryByText("Your thoughts")).toBeNull();
   fireEvent.change(textarea, { target: { value: "Updated note" } });
   const collapse = screen.getByRole("button", { name: "Collapse journal" });
+  expect(collapse.closest("h2")).not.toBeNull();
+  expect(collapse.classList.contains("aria-expanded:bg-transparent")).toBe(true);
+  expect(collapse.classList.contains("px-0")).toBe(true);
   const panelId = collapse.getAttribute("aria-controls");
   fireEvent.click(collapse);
   expect(document.getElementById(panelId!)?.hidden).toBe(true);

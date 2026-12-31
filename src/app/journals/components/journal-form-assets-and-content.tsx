@@ -102,18 +102,20 @@ export const JournalFormAssetsAndContent: React.FC<{
 
       <section id="journal-writing" className="scroll-mt-24">
         <div className="flex min-w-0 flex-col gap-2">
-          <Button
-            type="button"
-            variant="ghost"
-            aria-label={isContentExpanded ? "Collapse journal" : "Expand journal"}
-            aria-expanded={isContentExpanded}
-            aria-controls={`${contentTextareaId}-panel`}
-            className="-mx-2 justify-between text-base font-semibold"
-            onClick={() => setIsContentExpanded((current) => !current)}
-          >
-            Journal
-            {isContentExpanded ? <ChevronUp aria-hidden="true" /> : <ChevronDown aria-hidden="true" />}
-          </Button>
+          <h2>
+            <Button
+              type="button"
+              variant="ghost"
+              aria-label={isContentExpanded ? "Collapse journal" : "Expand journal"}
+              aria-expanded={isContentExpanded}
+              aria-controls={`${contentTextareaId}-panel`}
+              className="w-full justify-between border-0 px-0 text-sm font-semibold text-foreground hover:bg-transparent hover:text-muted-foreground dark:hover:bg-transparent aria-expanded:bg-transparent aria-expanded:text-foreground aria-expanded:hover:text-muted-foreground active:not-aria-[haspopup]:translate-y-0"
+              onClick={() => setIsContentExpanded((current) => !current)}
+            >
+              Journal
+              {isContentExpanded ? <ChevronUp aria-hidden="true" /> : <ChevronDown aria-hidden="true" />}
+            </Button>
+          </h2>
           <div id={`${contentTextareaId}-panel`} hidden={!isContentExpanded}>
             <Textarea
               id={contentTextareaId}

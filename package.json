@@ -10,7 +10,8 @@
     "lint:fix": "eslint . --fix && knip --fix",
     "start": "next start",
     "typecheck": "tsc --noEmit",
-    "test": "vitest"
+    "test": "vitest",
+    "test:rendered-csp": "node scripts/check-rendered-csp.mjs"
   },
   "dependencies": {
     "@ai-sdk/openai": "^3.0.39",

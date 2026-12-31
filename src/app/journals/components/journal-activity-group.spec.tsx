@@ -22,6 +22,10 @@ test("single-select toggle group serializes existing form names and exact values
   expect(group.querySelectorAll("input[type=radio]")).toHaveLength(0);
   const cardio = within(group);
   expect(cardio.getByRole("button", { name: "Medium" }).getAttribute("aria-pressed")).toBe("true");
+  expect(cardio.getByRole("button", { name: "Medium" }).classList.contains("aria-pressed:bg-primary")).toBe(true);
+  const noneButton = cardio.getByRole("button", { name: "None" });
+  expect(noneButton.classList.contains("aria-pressed:bg-secondary")).toBe(true);
+  expect(noneButton.classList.contains("aria-pressed:bg-primary")).toBe(false);
   for (const button of cardio.getAllByRole("button")) {
     expect(button.classList.contains("transition-none")).toBe(true);
     expect(button.classList.contains("transition-all")).toBe(false);

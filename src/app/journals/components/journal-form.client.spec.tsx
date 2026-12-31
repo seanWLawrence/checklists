@@ -83,16 +83,23 @@ it("warns before clicking away from an unsaved entry in the timeline", () => {
   }
 });
 
-it("keeps save full width on mobile without the redundant section navigation", () => {
+it("keeps the sticky footer edge to edge on mobile with a standard Save button", () => {
   render(<JournalFormClient username="example" sortedAssets={[]} />);
   expect(screen.queryByRole("navigation", { name: "Jump to section" })).toBeNull();
   const save = screen.getByRole("button", { name: "Save" });
-  expect(save.classList.contains("w-full")).toBe(true);
-  expect(save.classList.contains("md:w-auto")).toBe(true);
+  expect(save.classList.contains("w-full")).toBe(false);
+  expect(save.classList.contains("h-7")).toBe(true);
+  expect(save.classList.contains("px-2")).toBe(true);
+  const footer = save.closest('[data-slot="journal-save-footer"]');
+  expect(footer?.classList.contains("sticky")).toBe(true);
+  expect(footer?.classList.contains("-mx-5")).toBe(true);
+  expect(footer?.classList.contains("lg:mx-0")).toBe(true);
+  expect(footer?.classList.contains("rounded-lg")).toBe(false);
+  expect(footer?.classList.contains("justify-end")).toBe(true);
   expect(save.classList.contains("min-w-24")).toBe(false);
 });
 
-it("groups optional activity controls under the same card legend style as check-in", () => {
+it("groups optional activity controls under flat, named headings", () => {
   render(<JournalFormClient username="example" sortedAssets={[]} />);
   const activities = screen.getByRole("group", { name: "Activities" });
   const checkIn = screen.getByRole("group", { name: "Daily check-in" });
@@ -102,6 +109,6 @@ it("groups optional activity controls under the same card legend style as check-
   expect(checkIn.parentElement?.classList.contains("bg-card")).toBe(false);
   const body = within(activities).getByRole("group", { name: "Body" });
   expect(body.parentElement?.getAttribute("data-slot")).toBe("journal-activity-category");
-  expect(body.parentElement?.classList.contains("bg-card")).toBe(true);
+  expect(body.parentElement?.classList.contains("bg-card")).toBe(false);
   expect(within(activities).getByRole("group", { name: "Cardio" })).toBeTruthy();
 });

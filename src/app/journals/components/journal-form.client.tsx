@@ -313,9 +313,9 @@ export const JournalFormClient: React.FC<{
 
         <section id="journal-activities" className="scroll-mt-24">
           <Fieldset appearance="plain" legend="Activities" legendClassName="sr-only">
-            <div className="space-y-3">
+            <div className="space-y-5">
               {JOURNAL_ACTIVITY_GROUPS.map((group) => (
-                <div key={group.key} className="min-w-0 rounded-lg bg-card p-2 md:p-3" data-slot="journal-activity-category">
+                <div key={group.key} className="min-w-0" data-slot="journal-activity-category">
                   <FieldSet className="min-w-0 gap-1">
                     <FieldLegend className="mb-2 font-semibold text-foreground">{group.label}</FieldLegend>
                     <JournalActivityGroup group={group} checkIn={journal?.checkIn} />
@@ -326,10 +326,10 @@ export const JournalFormClient: React.FC<{
           </Fieldset>
         </section>
 
-        <div className="sticky bottom-[var(--mobile-nav-clearance)] z-10 flex w-full flex-wrap items-center justify-end gap-2 rounded-lg bg-background/95 py-2 backdrop-blur md:gap-3 md:px-1">
+        <div data-slot="journal-save-footer" className="sticky bottom-[var(--mobile-nav-clearance)] z-10 -mx-5 flex flex-wrap items-center justify-end gap-2 bg-background px-5 py-2 md:-mx-8 md:gap-3 md:px-8 lg:mx-0 lg:px-0">
           {audio.length > 0 && <span className="mr-auto w-full text-xs text-muted-foreground md:w-auto">{audio.length} {audio.length === 1 ? "recording" : "recordings"} ready to save</span>}
           {saveError && <p role="alert" className="text-sm text-rose-600">{saveError}</p>}
-          <SubmitButton type="submit" variant="primary" className="w-full md:w-auto" disabled={savingOnDevice || savingToServer}>
+          <SubmitButton type="submit" variant="primary" disabled={savingOnDevice || savingToServer}>
             {savingOnDevice ? "Saving on device…" : savingToServer ? "Saving…" : "Save"}
           </SubmitButton>
         </div>
