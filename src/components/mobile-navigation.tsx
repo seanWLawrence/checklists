@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  BookOpen, Ellipsis, FileText, Folder, ListChecks, NotebookPen, Settings2, X,
+  BookOpen, Ellipsis, FileText, Folder, ListChecks, NotebookPen, Settings2, Target, X,
 } from "lucide-react";
 import { Button } from "./button";
 import { cn } from "@/lib/cn";
@@ -16,6 +16,7 @@ import {
 const mainLinks = [
   { href: "/checklists", label: "Checklists", Icon: ListChecks },
   { href: "/journals", label: "Journal", Icon: BookOpen },
+  { href: "/goals", label: "Goals", Icon: Target },
 ] as const;
 
 const extraLinks = [
@@ -48,7 +49,7 @@ export function MobileNavigation({
   return (
     <nav aria-label="Mobile navigation" data-mobile-navigation
       className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-background/95 px-3 pt-1 pb-[calc(0.25rem+env(safe-area-inset-bottom,0px))] backdrop-blur-md md:hidden">
-      <div className="mx-auto grid max-w-prose grid-cols-3 gap-1">
+      <div className="mx-auto grid max-w-prose grid-cols-4 gap-1">
         {mainLinks.map(({ href, label, Icon }) => {
           const current = matches(pathname, href);
           return (

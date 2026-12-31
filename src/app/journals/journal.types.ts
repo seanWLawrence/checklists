@@ -9,6 +9,7 @@ import {
 } from "purify-ts/Codec";
 import { Left, Right } from "purify-ts/Either";
 import { Metadata } from "../../lib/types";
+import { GoalId } from "@/app/goals/lib/goal-id";
 import { TranscriptionMetadata } from "../../lambda/worker/job.types";
 
 /**
@@ -284,6 +285,7 @@ export const JournalCheckIn = Codec.interface({
   mind: optional(JournalMindCheckIn),
   interests: optional(JournalInterestsCheckIn),
   vices: optional(JournalVicesCheckIn),
+  goalActionIds: optional(array(GoalId)),
 });
 
 export type JournalCheckIn = GetType<typeof JournalCheckIn>;

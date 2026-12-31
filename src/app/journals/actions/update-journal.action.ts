@@ -82,6 +82,7 @@ export const updateJournalAction = async (
     const saved = await writeJournal({ journal, prior: metadata, originalDate: existingCreatedAtLocal });
     if (!saved) return throwE("conflict");
     revalidatePath("/journals");
+    revalidatePath("/goals");
     revalidatePath(`/journals/${existingCreatedAtLocal}`);
     revalidatePath(`/journals/${existingCreatedAtLocal}/edit`);
     revalidatePath(`/journals/${createdAtLocal}`);

@@ -1,4 +1,6 @@
 import { Either, Left, Right } from "purify-ts/Either";
+import { array } from "purify-ts/Codec";
+import { GoalId } from "@/app/goals/lib/goal-id";
 
 import {
   ActivityAmount,
@@ -231,7 +233,19 @@ export const getJournalCheckInFromFormData = ({
     groups[group.key] = omitEmpty(nextGroup);
   }
 
+  // Older installed clients do not send this field. An explicit empty array
+  // means the user unchecked every action; absence must preserve prior history.
+  const rawGoals = formData.get("goalActionIds");
+  let goalActionIds: string[] | undefined;
+  if (rawGoals !== null) {
+    if (typeof rawGoals !== "string" || rawGoals.length > 100_000) return Left("Invalid goal check-in");
+    const decoded = Either.encase(() => JSON.parse(rawGoals)).mapLeft(() => "Invalid goal check-in").chain(array(GoalId).decode);
+    if (decoded.isLeft()) return Left("Invalid goal check-in");
+    goalActionIds = [...new Set(decoded.unsafeCoerce())];
+  }
+
   return JournalCheckIn.decode({
+    goalActionIds,
     ratings: omitEmpty(ratings),
     body: groups.body,
     relationships: groups.relationships,

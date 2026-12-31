@@ -16,7 +16,8 @@ export const JournalDateInput: React.FC<{
   name: string;
   required?: boolean;
   defaultValue?: string;
-}> = ({ name, required, defaultValue }) => {
+  onDateChange?: (date: string) => void;
+}> = ({ name, required, defaultValue, onDateChange }) => {
   const inputRef = useRef<HTMLInputElement>(null);
   const shouldDefaultToToday = useMemo(
     () => !defaultValue || defaultValue.trim() === "",
@@ -37,6 +38,7 @@ export const JournalDateInput: React.FC<{
       name={name}
       defaultValue={defaultValue ?? ""}
       required={required}
+      onChange={(event) => onDateChange?.(event.target.value)}
       ref={inputRef}
     />
   );

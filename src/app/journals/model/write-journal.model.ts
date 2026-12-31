@@ -4,10 +4,12 @@ import { getClient } from "@/lib/redis/get-client";
 import type { Metadata } from "@/lib/types";
 import { Journal, type CreatedAtLocal } from "../journal.types";
 import { getJournalKey } from "./get-journal.model";
+import { preserveGoalCheckIns } from "../lib/preserve-goal-check-ins";
 
 // A form can outlive a Shortcut upload. Check the source revision and destination
 // before writing so stale saves/moves cannot discard newly attached audio.
 const compareAndWrite = `
+${preserveGoalCheckIns}
 local completion = nil
 if ARGV[4] == "complete-upload" then
   local session = redis.call("GET", KEYS[2])
@@ -30,6 +32,7 @@ if ARGV[3] == "" then
 end
 local target = completion and KEYS[1] or (KEYS[2] or KEYS[1])
 local data = cjson.decode(ARGV[3])
+preserveGoalCheckIns(KEYS[1], data)
 for field, value in pairs(data) do redis.call("HSET", target, field, value) end
 if data["analysis"] == nil then redis.call("HDEL", target, "analysis") end
 if completion then

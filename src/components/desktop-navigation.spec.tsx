@@ -10,8 +10,9 @@ afterEach(cleanup);
 
 it("offers each primary desktop destination with an active section on detail pages", () => {
   render(<DesktopNavigation />);
-  expect(screen.getAllByRole("link")).toHaveLength(5);
+  expect(screen.getAllByRole("link")).toHaveLength(6);
   expect(screen.getByRole("link", { name: "Journal" }).getAttribute("aria-current")).toBe("page");
   expect(screen.getByRole("link", { name: "Checklists" }).getAttribute("aria-current")).toBeNull();
+  expect(screen.getByRole("link", { name: "Goals" }).getAttribute("href")).toBe("/goals");
   expect(screen.getByRole("link", { name: "Files" }).getAttribute("href")).toBe("/files");
 });

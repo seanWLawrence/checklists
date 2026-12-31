@@ -28,7 +28,7 @@ const username = "sample-account";
 const makeForm = () => compileQueuedJournal({
   id,
   username,
-  fields: [["createdAtLocal", date], ["content", "## Highlights\n\nTyped note"], ["ratingMood", "4"], ["ratingEnergy", "3"], ["ratingProductivity", "2"]],
+  fields: [["createdAtLocal", date], ["content", "## Highlights\n\nTyped note"], ["ratingMood", "4"], ["ratingEnergy", "3"], ["ratingProductivity", "2"], ["goalActionIds", JSON.stringify([existingId])]],
   audio: [{
     file: new File(["sample"], "memo.m4a", { type: "audio/mp4" }),
     transcriptionMode: "auto",
@@ -79,6 +79,7 @@ describe("saveQueuedJournalAction", () => {
     expect(journal.entry.transcriptionRaw).toContain("Spoken words");
     expect(journal.entry.assets?.[0]?.filename).toBe("recording.m4a");
     expect(journal.checkIn.ratings?.mood).toBe(4);
+    expect(journal.checkIn.goalActionIds).toEqual([existingId]);
     expect(mocks.after).toHaveBeenCalledOnce();
   });
 

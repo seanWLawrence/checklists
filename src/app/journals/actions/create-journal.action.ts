@@ -73,6 +73,7 @@ export const createJournalAction = async (
   const result = await response.run();
   if (result.isRight()) {
     revalidatePath("/journals");
+    revalidatePath("/goals");
     await upsertJournalEmbedding({ journal: result.extract() });
     return { date: result.extract().createdAtLocal };
   }

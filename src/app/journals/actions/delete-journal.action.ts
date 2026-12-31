@@ -32,6 +32,7 @@ export const deleteJournalAction = async (
     );
     if (assetResults.some((item) => item.isLeft())) logger.warn("A deleted journal asset could not be cleaned up");
     revalidatePath("/journals");
+    revalidatePath("/goals");
     revalidatePath(`/journals/${createdAtLocal}`);
     revalidatePath(`/journals/${createdAtLocal}/edit`);
     return true;

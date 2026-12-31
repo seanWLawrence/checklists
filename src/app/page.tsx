@@ -32,6 +32,8 @@ const Home: React.FC = async () => {
           Journals
         </LinkButton>
 
+        <LinkButton href="/goals" variant="outline" className="mr-2 mb-2">Goals</LinkButton>
+
         <LinkButton
           href="/notes"
           variant="outline"

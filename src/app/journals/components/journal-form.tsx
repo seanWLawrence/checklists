@@ -6,6 +6,7 @@ import { Journal } from "../journal.types";
 import { getJournalAssetResponseContentType } from "../lib/get-journal-asset-response-content-type.lib";
 import { validateUserLoggedIn } from "@/lib/auth/validate-user-logged-in";
 import type { JournalEntryFocus } from "../lib/journal-entry-focus";
+import { loadGoals } from "@/app/goals/model/goals.model";
 import { JournalFormClient } from "./journal-form.client";
 
 export const JournalForm: React.FC<{
@@ -36,7 +37,10 @@ export const JournalForm: React.FC<{
       ),
     );
 
-    return <JournalFormClient journal={journal} sortedAssets={sortedAssets} username={user.username} focus={focus} today={today} />;
+    // A goals outage must never block journal writing or audio saves.
+    const goalsResult = await loadGoals(user).then(goals => ({ goals, failed: false })).catch(() => ({ goals: [], failed: true }));
+    const goals = goalsResult.goals.map(({ id, title, startDate, targetDate, archived, actions }) => ({ id, title, startDate, targetDate, archived, actions }));
+    return <JournalFormClient journal={journal} sortedAssets={sortedAssets} username={user.username} focus={focus} today={today} goals={goals} goalsLoadFailed={goalsResult.failed} serverToday={new Date().toISOString().slice(0, 10)} />;
   }).mapLeft((error) => {
     return (
       <div>

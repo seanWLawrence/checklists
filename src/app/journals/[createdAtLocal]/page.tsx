@@ -18,6 +18,7 @@ import { cn } from "@/lib/cn";
 import { getSentimentValenceInfo } from "../lib/get-sentiment-valence-info.lib";
 import { getAdjacentCreatedAtLocals } from "../lib/get-adjacent-created-at-locals.lib";
 import { JournalWorkspace } from "../components/journal-workspace.server";
+import { JournalGoalSummary } from "@/app/goals/components/journal-goal-summary";
 import { JournalActivitySummary } from "../components/journal-activity-summary";
 import { JournalVoiceActions } from "../components/journal-voice-actions";
 
@@ -100,6 +101,7 @@ const Journal: React.FC<{ params: Params }> = async ({ params }) => {
             <Link href={`${editUrl}?focus=write`} className={cn(buttonVariants({ variant: "ghost" }), "w-fit self-start")}><PencilLine aria-hidden="true" /> {content ? "Edit writing" : "Write a thought"}</Link>
           </section>
 
+          <JournalGoalSummary journal={journal} />
           <JournalActivitySummary checkIn={journal.checkIn} />
 
           <Fieldset appearance="plain" legend="AI insights" legendClassName="sr-only">

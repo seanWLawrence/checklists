@@ -2,14 +2,15 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BookOpen, FileText, Folder, ListChecks, NotebookPen } from "lucide-react";
+import { BookOpen, FileText, Folder, ListChecks, NotebookPen, Target } from "lucide-react";
 import { cn } from "@/lib/cn";
 
 const links = [
   { href: "/checklists", label: "Checklists", Icon: ListChecks },
   { href: "/journals", label: "Journal", Icon: BookOpen },
+  { href: "/goals", label: "Goals", Icon: Target },
   { href: "/notes", label: "Notes", Icon: FileText },
-  { href: "/logs", label: "Logs", Icon: NotebookPen },
+  { href: "/logs", label: "Logs", Icon: NotebookPen, Target },
   { href: "/files", label: "Files", Icon: Folder },
 ] as const;
 
@@ -26,7 +27,7 @@ export function DesktopNavigation() {
             prefetch={false}
             aria-current={current ? "page" : undefined}
             className={cn(
-              "flex min-w-0 items-center gap-1.5 rounded-md px-3 py-2 text-sm font-medium outline-offset-2 transition-colors",
+              "flex min-w-0 items-center gap-1.5 rounded-md px-2 py-2 lg:px-3 text-sm font-medium outline-offset-2 transition-colors",
               current ? "bg-[var(--mobile-accent-bg)] text-[var(--mobile-accent-fg)]" : "text-muted-foreground hover:bg-muted hover:text-foreground",
             )}
           >

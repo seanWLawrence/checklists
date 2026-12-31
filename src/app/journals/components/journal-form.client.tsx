@@ -23,6 +23,7 @@ import { updateJournalAction } from "../actions/update-journal.action";
 import { Fieldset } from "@/components/fieldset";
 import { FieldLegend, FieldSet } from "@/components/ui/field";
 import { JournalFormAssetsAndContent } from "./journal-form-assets-and-content";
+import { JournalGoalCheckIn, type JournalGoal } from "@/app/goals/components/journal-goal-check-in";
 import {
   JOURNAL_ACTIVITY_GROUPS,
   JOURNAL_RATING_FIELDS,
@@ -59,7 +60,10 @@ export const JournalFormClient: React.FC<{
   username: string;
   focus?: JournalEntryFocus;
   today?: boolean;
-}> = ({ journal, sortedAssets, username, focus, today }) => {
+  goals?: JournalGoal[];
+  goalsLoadFailed?: boolean;
+  serverToday?: string;
+}> = ({ journal, sortedAssets, username, focus, today, goals = [], goalsLoadFailed, serverToday }) => {
   const router = useRouter();
   const canQueueAudio = useSyncExternalStore(
     subscribeToAudioCapability,
@@ -79,6 +83,7 @@ export const JournalFormClient: React.FC<{
       button.focus({ preventScroll: true });
     }
   }, [focus]);
+  const [goalDate, setGoalDate] = useState<string | undefined>(journal?.createdAtLocal);
   const [audio, setAudio] = useState<QueuedAudio[]>([]);
   const [audioError, setAudioError] = useState("");
   const [localSaveFailed, setLocalSaveFailed] = useState(false);
@@ -238,7 +243,7 @@ export const JournalFormClient: React.FC<{
 
         <div className="flex flex-wrap items-end justify-between gap-3">
           <Label label="Journal date" className="max-w-48">
-            <JournalDateInput name="createdAtLocal" required defaultValue={journal?.createdAtLocal} />
+            <JournalDateInput name="createdAtLocal" required defaultValue={journal?.createdAtLocal} onDateChange={setGoalDate} />
           </Label>
         </div>
 
@@ -310,6 +315,8 @@ export const JournalFormClient: React.FC<{
             </div>
           ) : undefined}
         />
+
+        <JournalGoalCheckIn goals={goals} initialIds={journal?.checkIn.goalActionIds} date={goalDate} serverToday={serverToday} loadFailed={goalsLoadFailed} />
 
         <section id="journal-activities" className="scroll-mt-24">
           <Fieldset appearance="plain" legend="Activities" legendClassName="sr-only">
